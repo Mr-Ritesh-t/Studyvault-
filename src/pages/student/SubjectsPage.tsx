@@ -62,9 +62,7 @@ export function SubjectsPage() {
                 <h2 className="mt-4 text-base font-semibold text-[#171717]">{subject.name}</h2>
                 <p className="mt-1 line-clamp-2 text-xs text-[#737373]">{subject.description}</p>
                 <div className="mt-4 flex items-center gap-3 text-xs font-medium text-[#2563EB]">
-                  <span>{subject.chapter_count ?? 0} Chapters</span>
-                  <span className="text-[#E5E7EB]">•</span>
-                  <span>{subject.note_count ?? 0} Notes</span>
+                  <span>{subject.note_count ?? 0} {subject.note_count === 1 ? 'Note' : 'Notes'}</span>
                 </div>
               </Card>
             </Link>

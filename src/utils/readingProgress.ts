@@ -31,21 +31,13 @@ export function getReadingProgress(): ReadingProgressItem[] {
 }
 
 export function getAnnouncement(): string {
-  try {
-    return localStorage.getItem(ANNOUNCEMENT_KEY) ?? ''
-  } catch {
-    return ''
-  }
+  return localStorage.getItem(ANNOUNCEMENT_KEY) ?? ''
 }
 
 export function setAnnouncement(text: string): void {
-  try {
-    if (text.trim()) {
-      localStorage.setItem(ANNOUNCEMENT_KEY, text.trim())
-    } else {
-      localStorage.removeItem(ANNOUNCEMENT_KEY)
-    }
-  } catch {
-    // ignore storage errors
+  if (text.trim()) {
+    localStorage.setItem(ANNOUNCEMENT_KEY, text.trim())
+  } else {
+    localStorage.removeItem(ANNOUNCEMENT_KEY)
   }
 }

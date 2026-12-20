@@ -20,8 +20,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import { cn, getInitials } from '@/utils'
 
 const ADMIN_NAV = [
+  { label: 'All Subjects', to: '/admin/all-subjects', icon: BookOpen },
   { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'Subjects', to: '/admin/subjects', icon: BookOpen },
+  { label: 'Manage Subjects', to: '/admin/subjects', icon: BookOpen },
   { label: 'Chapters', to: '/admin/chapters', icon: FolderTree },
   { label: 'Notes', to: '/admin/notes', icon: FileText },
   { label: 'View Notes', to: '/admin/view-notes', icon: BookOpen },
@@ -50,7 +51,7 @@ export function AdminLayout() {
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-[#E5E7EB] lg:bg-white lg:sticky lg:top-0 lg:h-screen">
           <div className="flex h-16 items-center justify-between px-5 border-b border-[#E5E7EB]">
-            <Link to="/admin/dashboard">
+            <Link to="/admin/all-subjects">
               <Logo size="sm" />
             </Link>
             <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#2563EB]">
@@ -106,7 +107,7 @@ export function AdminLayout() {
             className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 pb-3 lg:hidden"
             style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
           >
-            <Link to="/admin/dashboard" className="flex items-center gap-2">
+            <Link to="/admin/all-subjects" className="flex items-center gap-2">
               <Logo size="sm" />
               <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#2563EB]">ADMIN</span>
             </Link>
@@ -133,8 +134,8 @@ export function AdminLayout() {
       {/* Animated Floating Pill Bottom Nav */}
       <AnimatedBottomNav
         items={[
-          { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
           { label: 'All Subjects', to: '/admin/all-subjects', icon: BookOpen },
+          { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
           { label: 'Doubts', to: '/admin/doubts', icon: HelpCircle },
           { label: 'Requests', to: '/admin/requests', icon: MessageSquare },
           { label: 'Students', to: '/admin/students', icon: Users },

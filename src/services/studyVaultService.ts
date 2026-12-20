@@ -11,8 +11,12 @@ import type {
 } from '@/types'
 import { generateId, loadDemoDb, saveDemoDb } from '@/services/demoStore'
 import { sanitizeFilename } from '@/utils'
+import { getAnnouncement, setAnnouncement } from '@/utils/readingProgress'
 
 const STORAGE_BUCKET = 'study-notes'
+
+type SubjectCountRow = { subject_id: string; chapter_count: number; note_count: number }
+type ChapterCountRow = { chapter_id: string; note_count: number }
 
 // ---------------------------------------------------------------------------
 // SUBJECTS
@@ -34,6 +38,20 @@ export async function fetchSubjects(onlyPublished = false): Promise<Subject[]> {
   if (onlyPublished) query = query.eq('is_published', true)
   const { data: subjects, error } = await query
   if (error) throw error
+
+  const { data: counts, error: countError } = await supabase.rpc('get_subject_counts', {
+    only_published: onlyPublished,
+  })
+
+  if (!countError && counts) {
+    const countRows = counts as SubjectCountRow[]
+    const countBySubject = new Map(countRows.map((item) => [item.subject_id, item]))
+    return (subjects ?? []).map((s) => ({
+      ...s,
+      chapter_count: Number(countBySubject.get(s.id)?.chapter_count ?? 0),
+      note_count: Number(countBySubject.get(s.id)?.note_count ?? 0),
+    }))
+  }
 
   const [{ data: chapters }, { data: notes }] = await Promise.all([
     supabase.from('chapters').select('id, subject_id, is_published'),
@@ -114,10 +132,18 @@ export async function fetchChapters(subjectId?: string, onlyPublished = false): 
   const { data, error } = await query
   if (error) throw error
 
-  const { data: notes } = await supabase.from('notes').select('id, chapter_id, is_published')
+  const chapterIds = (data ?? []).map((chapter) => chapter.id)
+  if (chapterIds.length === 0) return []
+  const { data: counts, error: countError } = await supabase.rpc('get_chapter_note_counts', {
+    chapter_ids: chapterIds,
+    only_published: onlyPublished,
+  })
+  if (countError) throw countError
+  const countRows = (counts ?? []) as ChapterCountRow[]
+  const countByChapter = new Map(countRows.map((item) => [item.chapter_id, item.note_count]))
   return (data ?? []).map((c) => ({
     ...c,
-    note_count: (notes ?? []).filter((n) => n.chapter_id === c.id && (onlyPublished ? n.is_published : true)).length,
+    note_count: Number(countByChapter.get(c.id) ?? 0),
   })) as Chapter[]
 }
 
@@ -168,6 +194,8 @@ export async function fetchNotes(options?: {
   chapterId?: string
   onlyPublished?: boolean
   userId?: string
+  noteIds?: string[]
+  limit?: number
 }): Promise<Note[]> {
   if (!isSupabaseConfigured || !supabase) {
     const db = loadDemoDb()
@@ -176,9 +204,10 @@ export async function fetchNotes(options?: {
         ? db.bookmarks.filter((b) => b.user_id === options.userId).map((b) => b.note_id)
         : []
     )
-    return db.notes
+    const notes = db.notes
       .filter((n) => (options?.subjectId ? n.subject_id === options.subjectId : true))
       .filter((n) => (options?.chapterId ? n.chapter_id === options.chapterId : true))
+      .filter((n) => (options?.noteIds ? options.noteIds.includes(n.id) : true))
       .filter((n) => (options?.onlyPublished ? n.is_published : true))
       .map((n) => ({
         ...n,
@@ -187,6 +216,7 @@ export async function fetchNotes(options?: {
         is_bookmarked: bmIds.has(n.id),
       }))
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    return options?.limit === undefined ? notes : notes.slice(0, options.limit)
   }
 
   let query = supabase
@@ -195,13 +225,19 @@ export async function fetchNotes(options?: {
     .order('created_at', { ascending: false })
   if (options?.subjectId) query = query.eq('subject_id', options.subjectId)
   if (options?.chapterId) query = query.eq('chapter_id', options.chapterId)
+  if (options?.noteIds) query = query.in('id', options.noteIds)
   if (options?.onlyPublished) query = query.eq('is_published', true)
+  if (options?.limit !== undefined) query = query.limit(options.limit)
   const { data, error } = await query
   if (error) throw error
 
   let bmIds = new Set<string>()
   if (options?.userId) {
-    const { data: bms } = await supabase.from('bookmarks').select('note_id').eq('user_id', options.userId)
+    const { data: bms, error: bookmarkError } = await supabase
+      .from('bookmarks')
+      .select('note_id')
+      .eq('user_id', options.userId)
+    if (bookmarkError) throw bookmarkError
     bmIds = new Set((bms ?? []).map((b) => b.note_id))
   }
 
@@ -212,8 +248,54 @@ export async function fetchNotes(options?: {
 }
 
 export async function fetchNoteById(noteId: string, userId?: string): Promise<Note | null> {
-  const notes = await fetchNotes({ userId })
-  return notes.find((n) => n.id === noteId) ?? null
+  if (!isSupabaseConfigured || !supabase) {
+    return (await fetchNotes({ userId, noteIds: [noteId] }))[0] ?? null
+  }
+
+  const { data, error } = await supabase
+    .from('notes')
+    .select('*, subject:subjects(id, name, icon), chapter:chapters(id, title, chapter_number)')
+    .eq('id', noteId)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+
+  let isBookmarked = false
+  if (userId) {
+    const { data: bookmark, error: bookmarkError } = await supabase
+      .from('bookmarks')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('note_id', noteId)
+      .maybeSingle()
+    if (bookmarkError) throw bookmarkError
+    isBookmarked = Boolean(bookmark)
+  }
+
+  return { ...data, is_bookmarked: isBookmarked } as Note
+}
+
+export async function fetchAnnouncement(): Promise<string> {
+  if (!isSupabaseConfigured || !supabase) return getAnnouncement()
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('message')
+    .eq('id', 1)
+    .maybeSingle()
+  if (error) throw error
+  return data?.message ?? ''
+}
+
+export async function saveAnnouncement(message: string): Promise<void> {
+  const normalizedMessage = message.trim()
+  if (!isSupabaseConfigured || !supabase) {
+    setAnnouncement(normalizedMessage)
+    return
+  }
+  const { error } = await supabase
+    .from('announcements')
+    .upsert({ id: 1, message: normalizedMessage, updated_at: new Date().toISOString() })
+  if (error) throw error
 }
 
 export async function uploadNoteFile(
@@ -263,7 +345,10 @@ export async function uploadNoteFile(
     .select()
     .single()
   if (error) {
-    await supabase.storage.from(STORAGE_BUCKET).remove([uniqueName])
+    const { error: cleanupError } = await supabase.storage.from(STORAGE_BUCKET).remove([uniqueName])
+    if (cleanupError) {
+      throw new Error(`${error.message}. The uploaded file also could not be removed: ${cleanupError.message}`)
+    }
     throw error
   }
   return data as Note
@@ -286,19 +371,23 @@ export async function updateNote(
   return data as Note
 }
 
-export async function deleteNote(id: string, filePath?: string): Promise<void> {
+export async function deleteNote(id: string, filePath?: string): Promise<{ storageWarning?: string }> {
   if (!isSupabaseConfigured || !supabase) {
     const db = loadDemoDb()
     db.notes = db.notes.filter((n) => n.id !== id)
     db.bookmarks = db.bookmarks.filter((b) => b.note_id !== id)
     saveDemoDb(db)
-    return
-  }
-  if (filePath) {
-    await supabase.storage.from(STORAGE_BUCKET).remove([filePath])
+    return {}
   }
   const { error } = await supabase.from('notes').delete().eq('id', id)
   if (error) throw error
+  if (filePath) {
+    const { error: storageError } = await supabase.storage.from(STORAGE_BUCKET).remove([filePath])
+    if (storageError) {
+      return { storageWarning: `The note was deleted, but its PDF could not be removed from storage: ${storageError.message}` }
+    }
+  }
+  return {}
 }
 
 export async function getSignedNoteUrl(filePath: string): Promise<string | null> {
@@ -306,7 +395,8 @@ export async function getSignedNoteUrl(filePath: string): Promise<string | null>
   const { data, error } = await supabase.storage
     .from(STORAGE_BUCKET)
     .createSignedUrl(filePath, 60 * 15) // 15-minute short-lived signed URL
-  if (error || !data) return null
+  if (error) throw error
+  if (!data) throw new Error('Could not create a secure link for this note.')
   return data.signedUrl
 }
 
@@ -327,24 +417,33 @@ export async function toggleBookmark(userId: string, noteId: string): Promise<bo
     return true
   }
 
-  const { data: existing } = await supabase
+  const { data: existing, error: lookupError } = await supabase
     .from('bookmarks')
     .select('id')
     .eq('user_id', userId)
     .eq('note_id', noteId)
     .maybeSingle()
+  if (lookupError) throw lookupError
 
   if (existing) {
-    await supabase.from('bookmarks').delete().eq('id', existing.id)
+    const { error } = await supabase.from('bookmarks').delete().eq('id', existing.id)
+    if (error) throw error
     return false
   }
-  await supabase.from('bookmarks').insert({ user_id: userId, note_id: noteId })
+  const { error } = await supabase.from('bookmarks').insert({ user_id: userId, note_id: noteId })
+  if (error) throw error
   return true
 }
 
 export async function fetchBookmarkedNotes(userId: string): Promise<Note[]> {
-  const all = await fetchNotes({ onlyPublished: true, userId })
-  return all.filter((n) => n.is_bookmarked)
+  if (!isSupabaseConfigured || !supabase) {
+    const all = await fetchNotes({ onlyPublished: true, userId })
+    return all.filter((n) => n.is_bookmarked)
+  }
+  const { data, error } = await supabase.from('bookmarks').select('note_id').eq('user_id', userId)
+  if (error) throw error
+  const noteIds = (data ?? []).map((item) => item.note_id)
+  return noteIds.length ? fetchNotes({ onlyPublished: true, userId, noteIds }) : []
 }
 
 // ---------------------------------------------------------------------------
@@ -410,7 +509,7 @@ export async function createNoteRequest(payload: {
 export async function updateNoteRequestStatus(
   id: string,
   updates: { status: RequestStatus; admin_response?: string; related_note_id?: string | null; student_id?: string; title?: string }
-): Promise<NoteRequest> {
+): Promise<{ request: NoteRequest; notificationError?: string }> {
   if (!isSupabaseConfigured || !supabase) {
     const db = loadDemoDb()
     const idx = db.note_requests.findIndex((r) => r.id === id)
@@ -434,7 +533,7 @@ export async function updateNoteRequestStatus(
       })
     }
     saveDemoDb(db)
-    return db.note_requests[idx]
+    return { request: db.note_requests[idx] }
   }
 
   const { data, error } = await supabase
@@ -450,14 +549,15 @@ export async function updateNoteRequestStatus(
   if (error) throw error
 
   if (updates.student_id) {
-    await supabase.from('notifications').insert({
+    const { error: notificationError } = await supabase.from('notifications').insert({
       user_id: updates.student_id,
       title: updates.status === 'completed' ? 'Requested Note Available' : 'Request Status Updated',
       message: `Your request "${updates.title ?? ''}" is now ${updates.status.replace('_', ' ')}.`,
       type: updates.status === 'completed' ? 'request_completed' : 'request_update',
     })
+    return { request: data as NoteRequest, notificationError: notificationError?.message }
   }
-  return data as NoteRequest
+  return { request: data as NoteRequest }
 }
 
 // ---------------------------------------------------------------------------
@@ -520,7 +620,8 @@ export async function markNotificationRead(id: string): Promise<void> {
     }
     return
   }
-  await supabase.from('notifications').update({ is_read: true }).eq('id', id)
+  const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id)
+  if (error) throw error
 }
 
 export async function markAllNotificationsRead(userId: string): Promise<void> {
@@ -530,27 +631,43 @@ export async function markAllNotificationsRead(userId: string): Promise<void> {
     saveDemoDb(db)
     return
   }
-  await supabase.from('notifications').update({ is_read: true }).eq('user_id', userId)
+  const { error } = await supabase.from('notifications').update({ is_read: true }).eq('user_id', userId)
+  if (error) throw error
 }
 
 // ---------------------------------------------------------------------------
 // DASHBOARD STATS
 // ---------------------------------------------------------------------------
 export async function fetchAdminStats(): Promise<DashboardStats> {
-  const [subjects, chapters, notes, students, requests] = await Promise.all([
-    fetchSubjects(false),
-    fetchChapters(undefined, false),
-    fetchNotes({ onlyPublished: false }),
-    fetchStudents(),
-    fetchNoteRequests(),
+  if (!isSupabaseConfigured || !supabase) {
+    const db = loadDemoDb()
+    return {
+      totalSubjects: db.subjects.length,
+      totalChapters: db.chapters.length,
+      totalNotes: db.notes.length,
+      totalStudents: db.profiles.filter((profile) => profile.role === 'student').length,
+      pendingRequests: db.note_requests.filter((request) => request.status === 'pending' || request.status === 'under_review').length,
+      completedRequests: db.note_requests.filter((request) => request.status === 'completed').length,
+    }
+  }
+
+  const [subjects, chapters, notes, students, pendingRequests, completedRequests] = await Promise.all([
+    supabase.from('subjects').select('id', { count: 'exact', head: true }),
+    supabase.from('chapters').select('id', { count: 'exact', head: true }),
+    supabase.from('notes').select('id', { count: 'exact', head: true }),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student'),
+    supabase.from('note_requests').select('id', { count: 'exact', head: true }).in('status', ['pending', 'under_review']),
+    supabase.from('note_requests').select('id', { count: 'exact', head: true }).eq('status', 'completed'),
   ])
+  const error = [subjects, chapters, notes, students, pendingRequests, completedRequests].find((result) => result.error)?.error
+  if (error) throw error
 
   return {
-    totalSubjects: subjects.length,
-    totalChapters: chapters.length,
-    totalNotes: notes.length,
-    totalStudents: students.length,
-    pendingRequests: requests.filter((r) => r.status === 'pending' || r.status === 'under_review').length,
-    completedRequests: requests.filter((r) => r.status === 'completed').length,
+    totalSubjects: subjects.count ?? 0,
+    totalChapters: chapters.count ?? 0,
+    totalNotes: notes.count ?? 0,
+    totalStudents: students.count ?? 0,
+    pendingRequests: pendingRequests.count ?? 0,
+    completedRequests: completedRequests.count ?? 0,
   }
 }

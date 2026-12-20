@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Database, Megaphone, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { getAnnouncement, setAnnouncement } from '@/utils/readingProgress'
+import { fetchAnnouncement, saveAnnouncement } from '@/services/studyVaultService'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,12 +11,27 @@ import { Input } from '@/components/ui/input'
 
 export function AdminSettingsPage() {
   const { isConfigured } = useAuth()
-  const [bannerText, setBannerText] = useState(() => getAnnouncement())
+  const queryClient = useQueryClient()
+  const [bannerText, setBannerText] = useState('')
+  const { data: announcement = '', isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['announcement'],
+    queryFn: fetchAnnouncement,
+  })
+
+  useEffect(() => setBannerText(announcement), [announcement])
+
+  const announcementMutation = useMutation({
+    mutationFn: saveAnnouncement,
+    onSuccess: (_data, message) => {
+      queryClient.setQueryData(['announcement'], message.trim())
+      toast.success(message.trim() ? 'Announcement updated!' : 'Announcement cleared.')
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
 
   const handleSaveAnnouncement = (e: React.FormEvent) => {
     e.preventDefault()
-    setAnnouncement(bannerText)
-    toast.success(bannerText.trim() ? 'Announcement updated!' : 'Announcement cleared.')
+    announcementMutation.mutate(bannerText)
   }
 
   return (
@@ -32,23 +48,36 @@ export function AdminSettingsPage() {
           </div>
           <div>
             <h2 className="text-base font-semibold text-[#171717]">Student Announcement Banner</h2>
-            <p className="text-xs text-[#737373]">Shown at the top of the student dashboard (leave empty to hide).</p>
+            <p className="text-xs text-[#737373]">
+              {isConfigured
+                ? 'Shared with students on every device (leave empty to hide).'
+                : 'Demo announcements stay in this browser; connect Supabase to share them.'}
+            </p>
           </div>
         </div>
+        {isError && (
+          <div role="alert" className="flex items-center justify-between gap-3 text-sm text-red-700">
+            <span>Could not load the current announcement: {(error as Error).message}</span>
+            <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button>
+          </div>
+        )}
         <form onSubmit={handleSaveAnnouncement} className="flex flex-col gap-2.5 sm:flex-row">
           <Input
             value={bannerText}
             onChange={(e) => setBannerText(e.target.value)}
+            disabled={isLoading || isError || announcementMutation.isPending}
           />
-          <Button type="submit">Save Banner</Button>
+          <Button type="submit" disabled={isLoading || isError || announcementMutation.isPending}>
+            {announcementMutation.isPending ? 'Saving…' : 'Save Banner'}
+          </Button>
           {bannerText && (
             <Button
               type="button"
               variant="outline"
+              disabled={isLoading || isError || announcementMutation.isPending}
               onClick={() => {
                 setBannerText('')
-                setAnnouncement('')
-                toast.success('Announcement cleared.')
+                announcementMutation.mutate('')
               }}
             >
               Clear

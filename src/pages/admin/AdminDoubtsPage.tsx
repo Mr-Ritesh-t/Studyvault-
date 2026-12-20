@@ -66,10 +66,11 @@ export function AdminDoubtsPage() {
         notify_student_id: selectedDoubt!.user_id,
         note_title: selectedDoubt!.note?.title,
       }),
-    onSuccess: () => {
+    onSuccess: (result) => {
       setAnswer('')
       setAttachment(null)
-      toast.success('Manual answer sent & student notified')
+      toast.success('Manual answer sent')
+      if (result.warning) toast.warning(result.warning)
       queryClient.invalidateQueries({ queryKey: ['doubt-messages', selectedDoubt?.id] })
       queryClient.invalidateQueries({ queryKey: ['doubts'] })
     },
@@ -79,8 +80,12 @@ export function AdminDoubtsPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, status, studentId, noteTitle }: { id: string; status: DoubtStatus; studentId: string; noteTitle?: string }) =>
       updateDoubtStatus(id, status, studentId, noteTitle),
-    onSuccess: (_d, vars) => {
-      toast.success('Status updated & student notified')
+    onSuccess: (result, vars) => {
+      if (result.notificationError) {
+        toast.warning(`Status updated, but the student notification failed: ${result.notificationError}`)
+      } else {
+        toast.success('Status updated & student notified')
+      }
       if (selectedDoubt?.id === vars.id) {
         setSelectedDoubt({ ...selectedDoubt, status: vars.status })
       }

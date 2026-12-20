@@ -7,6 +7,19 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def signingPropertiesFile = rootProject.file("keystore.properties")
+def signingProperties = new Properties()
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+    def requiredSigningValues = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+    def missingSigningValues = requiredSigningValues.findAll { !signingProperties.getProperty(it) }
+    if (!missingSigningValues.isEmpty()) {
+        throw new GradleException("Missing release signing values in keystore.properties: ${missingSigningValues.join(', ')}")
+    }
+} else if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }) {
+    throw new GradleException("Release builds require android/keystore.properties. Copy keystore.properties.example and add your local signing values.")
+}
+
 android {
     namespace = "app.studyvault.notes"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,10 +35,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (signingPropertiesFile.exists()) {
+        signingConfigs {
+            release {
+                storeFile rootProject.file(signingProperties.getProperty('storeFile'))
+                storePassword signingProperties.getProperty('storePassword')
+                keyAlias signingProperties.getProperty('keyAlias')
+                keyPassword signingProperties.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingPropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

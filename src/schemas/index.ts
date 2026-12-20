@@ -67,4 +67,5 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
 export type SubjectInput = z.infer<typeof subjectSchema>
 export type ChapterInput = z.infer<typeof chapterSchema>
 export type NoteInput = z.infer<typeof noteSchema>
+export type NoteRequestFormInput = z.input<typeof noteRequestSchema>
 export type NoteRequestInput = z.infer<typeof noteRequestSchema>

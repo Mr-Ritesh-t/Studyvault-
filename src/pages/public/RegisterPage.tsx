@@ -6,6 +6,7 @@ import { Loader2, Lock, Mail, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { registerSchema, type RegisterInput } from '@/schemas'
 import { useAuth } from '@/contexts/AuthContext'
+import { getRoleHomePath } from '@/utils/homeRoute'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,7 +17,7 @@ export function RegisterPage() {
 
   useEffect(() => {
     if (user) {
-      navigate(user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard', { replace: true })
+      navigate(getRoleHomePath(user.role), { replace: true })
     }
   }, [user, navigate])
 
@@ -44,7 +45,7 @@ export function RegisterPage() {
       navigate('/login')
     } else {
       toast.success('Account created successfully!')
-      navigate('/student/dashboard')
+      navigate(getRoleHomePath('student'))
     }
   }
 

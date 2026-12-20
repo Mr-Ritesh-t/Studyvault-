@@ -5,7 +5,6 @@ import {
   BookOpen,
   Clock,
   HelpCircle,
-  Home,
   LogOut,
   Search,
   User,
@@ -20,7 +19,6 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchNotifications } from '@/services/studyVaultService'
 
 const NAV_ITEMS = [
-  { label: 'Home', to: '/student/dashboard', icon: Home },
   { label: 'Subjects', to: '/student/subjects', icon: BookOpen },
   { label: 'Search', to: '/student/search', icon: Search },
   { label: 'Bookmarks', to: '/student/bookmarks', icon: Bookmark },
@@ -53,7 +51,7 @@ export function StudentLayout() {
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-[#E5E7EB] lg:bg-white lg:sticky lg:top-0 lg:h-screen">
           <div className="flex h-16 items-center px-5 border-b border-[#E5E7EB]">
-            <Link to="/student/dashboard">
+            <Link to="/student/subjects">
               <Logo size="sm" />
             </Link>
           </div>
@@ -124,7 +122,7 @@ export function StudentLayout() {
             className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 pb-3 lg:hidden"
             style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
           >
-            <Link to="/student/dashboard">
+            <Link to="/student/subjects">
               <Logo size="sm" />
             </Link>
             <div className="flex items-center gap-2">

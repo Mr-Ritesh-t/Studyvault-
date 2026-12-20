@@ -9,6 +9,7 @@ import type {
 } from '@/types'
 
 const STORAGE_KEY = 'studyvault_demo_db_v1'
+const SESSION_KEY = 'studyvault_demo_session_v1'
 
 export interface DemoDatabase {
   profiles: Profile[]
@@ -406,21 +407,42 @@ export function loadDemoDb(): DemoDatabase {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DEMO_DB))
-      return INITIAL_DEMO_DB
+      const initialDb = JSON.parse(JSON.stringify(INITIAL_DEMO_DB)) as DemoDatabase
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initialDb))
+      return initialDb
     }
     return JSON.parse(raw) as DemoDatabase
-  } catch {
-    return INITIAL_DEMO_DB
+  } catch (error) {
+    throw new Error(
+      `Could not load demo data from browser storage: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
 }
 
 export function saveDemoDb(db: DemoDatabase): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db))
-  } catch {
-    // ignore storage quota errors
+  } catch (error) {
+    throw new Error(
+      `Could not save demo data. Browser storage may be unavailable or full: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
+}
+
+export function loadDemoSession(): Profile | null {
+  const profileId = localStorage.getItem(SESSION_KEY)
+  if (!profileId) return null
+  const profile = loadDemoDb().profiles.find((item) => item.id === profileId && item.is_active)
+  if (!profile) localStorage.removeItem(SESSION_KEY)
+  return profile ?? null
+}
+
+export function saveDemoSession(profileId: string): void {
+  localStorage.setItem(SESSION_KEY, profileId)
+}
+
+export function clearDemoSession(): void {
+  localStorage.removeItem(SESSION_KEY)
 }
 
 export function generateId(prefix = 'id'): string {

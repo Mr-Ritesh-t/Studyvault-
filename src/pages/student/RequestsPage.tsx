@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Clock, FilePlus2, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { noteRequestSchema, type NoteRequestInput } from '@/schemas'
+import { noteRequestSchema, type NoteRequestFormInput, type NoteRequestInput } from '@/schemas'
 import { createNoteRequest, fetchChapters, fetchNoteRequests, fetchSubjects } from '@/services/studyVaultService'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Card } from '@/components/ui/card'
@@ -36,7 +36,7 @@ export function RequestsPage() {
     watch,
     reset,
     formState: { errors },
-  } = useForm<NoteRequestInput>({
+  } = useForm<NoteRequestFormInput, unknown, NoteRequestInput>({
     resolver: zodResolver(noteRequestSchema),
     defaultValues: { subject_id: '', chapter_id: '', custom_chapter: '', requested_title: '', description: '' },
   })

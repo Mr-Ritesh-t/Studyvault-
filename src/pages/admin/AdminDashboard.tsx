@@ -30,13 +30,12 @@ import { cn, formatDate, REQUEST_STATUS_META } from '@/utils'
 export function AdminDashboard() {
   const { data: stats } = useQuery({ queryKey: ['admin-stats'], queryFn: fetchAdminStats })
   const { data: subjects = [] } = useQuery({ queryKey: ['subjects', 'all'], queryFn: () => fetchSubjects(false) })
-  const { data: notes = [] } = useQuery({ queryKey: ['notes', 'all'], queryFn: () => fetchNotes({ onlyPublished: false }) })
+  const { data: notes = [] } = useQuery({ queryKey: ['notes', 'all', 4], queryFn: () => fetchNotes({ onlyPublished: false, limit: 4 }) })
   const { data: requests = [] } = useQuery({ queryKey: ['requests', 'all'], queryFn: () => fetchNoteRequests() })
 
   const chartData = subjects.slice(0, 6).map((s) => ({
     name: s.name.split(' ')[0],
     notes: s.note_count ?? 0,
-    chapters: s.chapter_count ?? 0,
   }))
 
   const statCards = [

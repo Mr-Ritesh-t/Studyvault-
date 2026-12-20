@@ -3,11 +3,18 @@ import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client'
 import type { Profile, UserRole } from '@/types'
+import {
+  clearDemoSession,
+  loadDemoDb,
+  loadDemoSession,
+  saveDemoSession,
+} from '@/services/demoStore'
 
 interface AuthContextValue {
   user: Profile | null
   isLoading: boolean
   isConfigured: boolean
+  authError: string | null
   signIn: (email: string, password: string) => Promise<{ error?: string; role?: UserRole }>
   signInWithGoogle: () => Promise<{ error?: string }>
   signUp: (fullName: string, email: string, password: string) => Promise<{ error?: string; needsVerification?: boolean }>
@@ -21,6 +28,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<Profile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [authError, setAuthError] = useState<string | null>(null)
 
   const loadSupabaseProfile = async (userId: string): Promise<Profile | null> => {
     if (!supabase) return null
@@ -37,6 +45,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let active = true
 
     if (!isSupabaseConfigured || !supabase) {
+      try {
+        setUser(loadDemoSession())
+      } catch (error) {
+        setAuthError(error instanceof Error ? error.message : 'Could not restore the demo session.')
+      }
       setIsLoading(false)
       return
     }
@@ -45,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!active) return
       if (session?.user) {
         const profile = await loadSupabaseProfile(session.user.id)
-        if (active) setUser(profile)
+        if (active) setUser(profile?.is_active ? profile : null)
       }
       if (active) setIsLoading(false)
     })
@@ -53,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: subscription } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
         const profile = await loadSupabaseProfile(session.user.id)
-        if (active) setUser(profile)
+        if (active) setUser(profile?.is_active ? profile : null)
       } else {
         if (active) setUser(null)
       }
@@ -100,7 +113,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     if (!isSupabaseConfigured || !supabase) {
-      return { error: 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.' }
+      if (password.length < 6) return { error: 'Password must be at least 6 characters.' }
+      try {
+        const profile = loadDemoDb().profiles.find(
+          (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.is_active
+        )
+        if (!profile) return { error: 'Invalid demo email or the account is disabled.' }
+        saveDemoSession(profile.id)
+        setUser(profile)
+        setAuthError(null)
+        return { role: profile.role }
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : 'Could not sign in to demo mode.' }
+      }
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
@@ -114,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: 'Your account has been disabled by an administrator.' }
     }
     setUser(profile)
+    setAuthError(null)
     return { role: profile.role }
   }
 
@@ -123,7 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const redirectTo = Capacitor.isNativePlatform()
       ? 'app.studyvault.notes://login-callback'
-      : `${window.location.origin}/student/dashboard`
+      : `${window.location.origin}/student/subjects`
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -135,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signUp = async (fullName: string, email: string, password: string) => {
     if (!isSupabaseConfigured || !supabase) {
-      return { error: 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.' }
+      return { error: 'Registration is unavailable in demo mode. Use the demo credentials in the README.' }
     }
 
     const { data, error } = await supabase.auth.signUp({
@@ -154,6 +180,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     if (supabase) {
       await supabase.auth.signOut()
+    } else {
+      clearDemoSession()
     }
     setUser(null)
   }
@@ -172,7 +200,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshProfile = async () => {
     if (!user || !supabase) return
     const profile = await loadSupabaseProfile(user.id)
-    if (profile) setUser(profile)
+    setUser(profile?.is_active ? profile : null)
   }
 
   return (
@@ -181,6 +209,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isLoading,
         isConfigured: isSupabaseConfigured,
+        authError,
         signIn,
         signInWithGoogle,
         signUp,

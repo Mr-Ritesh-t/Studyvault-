@@ -6,6 +6,7 @@ import { BookOpen, Eye, EyeOff, HelpCircle, Loader2, Lock, Mail, ShieldCheck } f
 import { toast } from 'sonner'
 import { loginSchema, type LoginInput } from '@/schemas'
 import { useAuth } from '@/contexts/AuthContext'
+import { getRoleHomePath } from '@/utils/homeRoute'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,7 +19,7 @@ export function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      navigate(user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard', { replace: true })
+      navigate(getRoleHomePath(user.role), { replace: true })
     }
   }, [user, navigate])
 
@@ -46,7 +47,7 @@ export function LoginPage() {
       return
     }
     toast.success('Welcome back!')
-    navigate(res.role === 'admin' ? '/admin/dashboard' : '/student/dashboard')
+    if (res.role) navigate(getRoleHomePath(res.role))
   }
 
   return (

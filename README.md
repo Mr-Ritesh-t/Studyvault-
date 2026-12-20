@@ -20,15 +20,25 @@ npm run dev
 ### Demo Credentials (when Supabase is not configured)
 - **Student**: `student@studyvault.app` (any 6+ char password)
 - **Admin**: `admin@studyvault.app` (any 6+ char password)
+- Demo data and announcements are stored only in that browser.
 
 ## Supabase Setup (Production)
 
 1. Create a new project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
    - Never put `service_role` keys in any `VITE_` variable.
-3. Run `supabase/migrations/001_initial_schema.sql` in the Supabase SQL Editor.
-   - This creates all 7 tables, indexes, triggers, Row Level Security policies, and the private `study-notes` storage bucket.
+3. Run every SQL file in `supabase/migrations/` in filename order in the Supabase SQL Editor.
+   - These create the schema, Row Level Security, private storage buckets, active-account protections, shared announcements, and database helpers.
 4. Register your account via the app, then promote it to admin in SQL:
    ```sql
    update public.profiles set role = 'admin' where email = 'your-email@example.com';
    ```
+
+## Build a shareable Android APK
+
+1. Copy `android/keystore.properties.example` to `android/keystore.properties`.
+2. Set `storeFile`, `storePassword`, `keyAlias`, and `keyPassword` to a release keystore you control.
+3. Run `cd android` followed by `.\gradlew.bat assembleRelease`.
+4. Share `android/app/build/outputs/apk/release/app-release.apk`.
+
+Keep the keystore and its passwords backed up securely. The same key is required to sign future updates.

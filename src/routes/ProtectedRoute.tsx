@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import type { UserRole } from '@/types'
 import { Loader2 } from 'lucide-react'
+import { getRoleHomePath } from '@/utils/homeRoute'
 
 interface ProtectedRouteProps {
   allowedRole: UserRole
@@ -21,12 +22,12 @@ export function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
     )
   }
 
-  if (!user) {
+  if (!user?.is_active) {
     return <Navigate to="/login" replace />
   }
 
   if (user.role !== allowedRole) {
-    return <Navigate to={user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'} replace />
+    return <Navigate to={getRoleHomePath(user.role)} replace />
   }
 
   return <Outlet />

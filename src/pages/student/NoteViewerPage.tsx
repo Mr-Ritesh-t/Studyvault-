@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Share } from '@capacitor/share'
@@ -15,13 +15,13 @@ import {
   Send,
   Share2,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react'
+import { Document, Page, pdfjs } from 'react-pdf'
+import 'react-pdf/dist/Page/TextLayer.css'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchNoteById, getSignedNoteUrl, toggleBookmark } from '@/services/studyVaultService'
-import { createDoubt, createPdfAnnotation } from '@/services/doubtService'
+import { createDoubt, createPdfAnnotation, deletePdfAnnotation } from '@/services/doubtService'
 import type { AnnotationType } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,6 +29,12 @@ import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, formatFileSize } from '@/utils'
 import { saveReadingProgress } from '@/utils/readingProgress'
+import { getPinchZoom } from '@/utils/pdfZoom'
+
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  import.meta.url
+).toString()
 
 export function NoteViewerPage() {
   const { noteId } = useParams<{ noteId: string }>()
@@ -37,6 +43,8 @@ export function NoteViewerPage() {
   const { user, isConfigured } = useAuth()
   const queryClient = useQueryClient()
   const [zoom, setZoom] = useState(100)
+  const [viewerWidth, setViewerWidth] = useState(0)
+  const [numPages, setNumPages] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
   const [showDoubtForm, setShowDoubtForm] = useState(false)
   const [doubtPage, setDoubtPage] = useState(1)
@@ -44,6 +52,10 @@ export function NoteViewerPage() {
   const [selectedText, setSelectedText] = useState('')
   const [question, setQuestion] = useState('')
   const [personalImp, setPersonalImp] = useState('')
+  const viewerRef = useRef<HTMLDivElement>(null)
+  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null)
+  const zoomRef = useRef(zoom)
+  zoomRef.current = zoom
 
   useEffect(() => {
     if (!noteId) return
@@ -70,11 +82,57 @@ export function NoteViewerPage() {
     enabled: Boolean(noteId && user?.id),
   })
 
-  const { data: signedUrl } = useQuery({
+  const { data: signedUrl, isLoading: signedUrlLoading, error: signedUrlError } = useQuery({
     queryKey: ['note-signed-url', note?.file_path],
     queryFn: () => getSignedNoteUrl(note!.file_path),
     enabled: Boolean(note?.file_path && isConfigured),
   })
+
+  useEffect(() => {
+    setZoom(100)
+    setNumPages(0)
+  }, [noteId])
+
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer) return
+    const updateWidth = () => setViewerWidth(viewer.clientWidth)
+    const observer = new ResizeObserver(updateWidth)
+    observer.observe(viewer)
+    updateWidth()
+    return () => observer.disconnect()
+  }, [note?.id])
+
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer) return
+    const distance = (touches: TouchList) =>
+      Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY)
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 2) {
+        pinchRef.current = { distance: distance(event.touches), zoom: zoomRef.current }
+      }
+    }
+    const onTouchMove = (event: TouchEvent) => {
+      const start = pinchRef.current
+      if (event.touches.length !== 2 || !start) return
+      if (event.cancelable) event.preventDefault()
+      setZoom(getPinchZoom(start.zoom, start.distance, distance(event.touches)))
+    }
+    const onTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length < 2) pinchRef.current = null
+    }
+    viewer.addEventListener('touchstart', onTouchStart, { passive: true })
+    viewer.addEventListener('touchmove', onTouchMove, { passive: false })
+    viewer.addEventListener('touchend', onTouchEnd, { passive: true })
+    viewer.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      viewer.removeEventListener('touchstart', onTouchStart)
+      viewer.removeEventListener('touchmove', onTouchMove)
+      viewer.removeEventListener('touchend', onTouchEnd)
+      viewer.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [note?.id])
 
   useEffect(() => {
     if (note) {
@@ -133,16 +191,28 @@ export function NoteViewerPage() {
         })
         annotationId = ann.id
       }
-      return createDoubt({
-        user_id: user!.id,
-        note_id: note!.id,
-        subject_id: note!.subject_id,
-        chapter_id: note!.chapter_id,
-        annotation_id: annotationId,
-        page_number: doubtPage,
-        selected_text: selectedText.trim() || null,
-        question: question.trim(),
-      })
+      try {
+        return await createDoubt({
+          note_id: note!.id,
+          subject_id: note!.subject_id,
+          chapter_id: note!.chapter_id,
+          annotation_id: annotationId,
+          page_number: doubtPage,
+          selected_text: selectedText.trim() || null,
+          question: question.trim(),
+        })
+      } catch (error) {
+        if (annotationId) {
+          try {
+            await deletePdfAnnotation(annotationId)
+          } catch (cleanupError) {
+            throw new Error(
+              `${error instanceof Error ? error.message : String(error)}. The temporary PDF annotation could not be removed: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`
+            )
+          }
+        }
+        throw error
+      }
     },
     onSuccess: () => {
       toast.success('Doubt sent to admin! You’ll be notified when answered.')
@@ -175,6 +245,9 @@ export function NoteViewerPage() {
       </div>
     )
   }
+
+  const isPdf = note.file_type === 'application/pdf' || note.file_path.toLowerCase().endsWith('.pdf')
+  const pageWidth = Math.min(Math.max(viewerWidth - 24, 240), 900)
 
   const handleDownload = () => {
     if (!note.allow_download) {
@@ -305,31 +378,53 @@ export function NoteViewerPage() {
       )}
 
       {/* PDF / Document Surface */}
-      <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#EFF6FF]/60 p-3 sm:p-6 min-h-[520px] flex flex-col items-center gap-3">
-        {signedUrl ? (
-          <>
-            {Capacitor.isNativePlatform() ? (
-              <div className="w-full space-y-3">
-                <iframe
-                  src={`https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(signedUrl)}`}
-                  title={note.title}
-                  className="h-[68vh] w-full rounded-lg border border-[#E5E7EB] bg-white shadow-soft"
+      <div
+        ref={viewerRef}
+        className="min-h-[520px] overflow-auto rounded-xl border border-[#E5E7EB] bg-[#EFF6FF]/60 p-3 sm:p-6"
+        style={{ touchAction: 'pan-x pan-y' }}
+      >
+        {signedUrlLoading ? (
+          <Skeleton className="h-[68vh] w-full" />
+        ) : signedUrlError ? (
+          <div role="alert" className="rounded-lg bg-white p-5 text-sm text-red-700">
+            Could not open this note: {signedUrlError.message}
+          </div>
+        ) : signedUrl ? (
+          isPdf ? (
+            <Document
+              file={signedUrl}
+              className="mx-auto flex w-fit flex-col items-center gap-3"
+              loading={<Skeleton className="h-[68vh] w-[min(100%,720px)]" />}
+              error={<p role="alert" className="rounded-lg bg-white p-5 text-sm text-red-700">This PDF could not be rendered. Check your connection and try again.</p>}
+              onLoadSuccess={({ numPages: pageCount }) => setNumPages(pageCount)}
+              onLoadError={(error) => toast.error(`Could not load PDF: ${error.message}`)}
+            >
+              {Array.from({ length: numPages }, (_, index) => (
+                <Page
+                  key={index + 1}
+                  pageNumber={index + 1}
+                  width={Math.round(pageWidth * (zoom / 100))}
+                  renderTextLayer
+                  renderAnnotationLayer={false}
+                  loading={<Skeleton className="h-[68vh] w-[min(100%,720px)]" />}
                 />
-                {note.allow_download && (
-                  <Button className="w-full" onClick={handleDownload}>
-                    <Download className="h-4 w-4" /> Open / Download Full PDF
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <iframe
-                src={signedUrl}
-                title={note.title}
-                className="h-[72vh] w-full rounded-lg border border-[#E5E7EB] bg-white shadow-soft"
-                style={{ maxWidth: `${zoom}%` }}
-              />
-            )}
-          </>
+              ))}
+            </Document>
+          ) : note.file_type.startsWith('image/') ? (
+            <img
+              src={signedUrl}
+              alt={note.title}
+              className="mx-auto rounded-lg bg-white shadow-soft"
+              style={{ width: `${Math.round(pageWidth * (zoom / 100))}px`, maxWidth: 'none' }}
+            />
+          ) : (
+            <iframe
+              src={signedUrl}
+              title={note.title}
+              className="h-[72vh] w-full rounded-lg border border-[#E5E7EB] bg-white shadow-soft"
+              style={{ maxWidth: `${zoom}%` }}
+            />
+          )
         ) : (
           <div
             className="w-full rounded-xl border border-[#E5E7EB] bg-white p-8 shadow-card"

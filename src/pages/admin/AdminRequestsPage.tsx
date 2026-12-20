@@ -27,8 +27,12 @@ export function AdminRequestsPage() {
         student_id,
         title,
       }),
-    onSuccess: () => {
-      toast.success('Request updated & student notified')
+    onSuccess: (result) => {
+      if (result.notificationError) {
+        toast.warning(`Request updated, but the student notification failed: ${result.notificationError}`)
+      } else {
+        toast.success('Request updated & student notified')
+      }
       queryClient.invalidateQueries({ queryKey: ['requests'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
       queryClient.invalidateQueries({ queryKey: ['notifications'] })

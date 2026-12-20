@@ -77,7 +77,7 @@ export function AdminAllSubjectsPage() {
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate text-sm font-semibold text-[#171717]">{sub.name}</h2>
                   <p className="mt-0.5 text-xs text-[#737373]">
-                    {sub.chapter_count ?? 0} Chapters • {sub.note_count ?? 0} Notes
+                    {sub.note_count ?? 0} {sub.note_count === 1 ? 'Note' : 'Notes'}
                   </p>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-[#737373]" />

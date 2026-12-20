@@ -4,9 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { AuthProvider } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/AuthContext'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { StudentLayout } from '@/components/layout/StudentLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
+import { getRoleHomePath } from '@/utils/homeRoute'
 
 // Public
 const LandingPage = lazy(() => import('@/pages/public/LandingPage').then((m) => ({ default: m.LandingPage })))
@@ -57,6 +59,12 @@ function PageLoader() {
   )
 }
 
+function AppHomeRoute() {
+  const { user, isLoading } = useAuth()
+  if (isLoading) return <PageLoader />
+  return user?.is_active ? <Navigate to={getRoleHomePath(user.role)} replace /> : <LandingPage />
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -65,7 +73,7 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public Routes */}
-              <Route path="/" element={<LandingPage />} />
+              <Route path="/" element={<AppHomeRoute />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -73,7 +81,7 @@ export default function App() {
               {/* Student Routes */}
               <Route element={<ProtectedRoute allowedRole="student" />}>
                 <Route path="/student" element={<StudentLayout />}>
-                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route index element={<Navigate to="subjects" replace />} />
                   <Route path="dashboard" element={<StudentDashboard />} />
                   <Route path="subjects" element={<SubjectsPage />} />
                   <Route path="subjects/:subjectId" element={<SubjectDetailPage />} />
@@ -92,7 +100,7 @@ export default function App() {
               {/* Admin Routes */}
               <Route element={<ProtectedRoute allowedRole="admin" />}>
                 <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route index element={<Navigate to="all-subjects" replace />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
                   <Route path="subjects" element={<AdminSubjectsPage />} />
                   <Route path="all-subjects" element={<AdminAllSubjectsPage />} />

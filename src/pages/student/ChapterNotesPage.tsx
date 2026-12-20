@@ -33,8 +33,9 @@ export function ChapterNotesPage() {
 
   const deleteMutation = useMutation({
     mutationFn: ({ id, path }: { id: string; path: string }) => deleteNote(id, path),
-    onSuccess: () => {
-      toast.success('Note removed')
+    onSuccess: (result) => {
+      if (result.storageWarning) toast.warning(result.storageWarning)
+      else toast.success('Note removed')
       queryClient.invalidateQueries({ queryKey: ['notes'] })
       queryClient.invalidateQueries({ queryKey: ['chapters'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })

@@ -81,41 +81,65 @@ export function AdminUploadPage() {
           textFile
         )
         setProgress(100)
-        return
+        return { uploaded: 1, total: 1, completedFiles: [] as File[] }
       }
 
       if (files.length === 0) throw new Error('Please select at least one file or photo.')
 
-      for (let i = 0; i < files.length; i++) {
-        const currentFile = files[i]
+      const batchFiles = [...files]
+      const completedFiles: File[] = []
+      let uploaded = 0
+      for (let i = 0; i < batchFiles.length; i++) {
+        const currentFile = batchFiles[i]
         const noteTitle =
-          files.length === 1 ? title.trim() : `${title.trim()} (${i + 1}/${files.length})`
-        await uploadNoteFile(
-          {
-            subject_id: subjectId,
-            chapter_id: chapterId,
-            title: noteTitle,
-            description: description.trim(),
-            allow_download: allowDownload,
-            is_published: isPublished,
-            uploaded_by: user!.id,
-          },
-          currentFile
-        )
-        setProgress(Math.round(((i + 1) / files.length) * 100))
+          batchFiles.length === 1 ? title.trim() : `${title.trim()} (${i + 1}/${batchFiles.length})`
+        try {
+          await uploadNoteFile(
+            {
+              subject_id: subjectId,
+              chapter_id: chapterId,
+              title: noteTitle,
+              description: description.trim(),
+              allow_download: allowDownload,
+              is_published: isPublished,
+              uploaded_by: user!.id,
+            },
+            currentFile
+          )
+        } catch (error) {
+          if (uploaded === 0) throw error
+          return {
+            uploaded,
+            total: batchFiles.length,
+            completedFiles,
+            failure: error instanceof Error ? error.message : String(error),
+          }
+        }
+        uploaded++
+        completedFiles.push(currentFile)
+        setProgress(Math.round(((i + 1) / batchFiles.length) * 100))
       }
+      return { uploaded, total: batchFiles.length, completedFiles }
     },
-    onSuccess: () => {
-      toast.success(
-        mode === 'text'
-          ? 'Text note saved!'
-          : files.length > 1
-            ? `${files.length} photos uploaded!`
-            : 'Note uploaded successfully!'
-      )
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['notes'] })
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
+      if ('failure' in result) {
+        setFiles((current) => current.filter((file) => !result.completedFiles.includes(file)))
+        setProgress(0)
+        toast.warning(
+          `${result.uploaded} of ${result.total} files were uploaded. The rest remain selected. Failure: ${result.failure}`
+        )
+        return
+      }
+      toast.success(
+        mode === 'text'
+          ? 'Text note saved!'
+          : result.total > 1
+            ? `${result.total} photos uploaded!`
+            : 'Note uploaded successfully!'
+      )
       navigate('/admin/notes')
     },
     onError: (e: Error) => {
@@ -146,6 +170,7 @@ export function AdminUploadPage() {
               setFiles([])
               setProgress(0)
             }}
+            disabled={uploadMutation.isPending}
             className={cn(
               'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors',
               mode === id ? 'bg-[#2563EB] text-white' : 'text-[#737373] hover:bg-[#EFF6FF] hover:text-[#171717]'
@@ -167,6 +192,7 @@ export function AdminUploadPage() {
           }}
           className="space-y-4"
         >
+          <fieldset disabled={uploadMutation.isPending} className="min-w-0 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <label className="text-xs font-medium text-[#171717]">Subject *</label>
@@ -332,6 +358,7 @@ export function AdminUploadPage() {
                 ? `Upload ${files.length} Photos`
                 : 'Upload Note'}
           </Button>
+          </fieldset>
         </form>
       </Card>
     </div>

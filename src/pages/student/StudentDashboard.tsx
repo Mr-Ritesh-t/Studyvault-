@@ -11,13 +11,13 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchBookmarkedNotes, fetchNoteRequests, fetchNotes, fetchSubjects } from '@/services/studyVaultService'
+import { fetchAnnouncement, fetchBookmarkedNotes, fetchNoteRequests, fetchNotes, fetchSubjects } from '@/services/studyVaultService'
 import { SubjectIcon } from '@/components/shared/SubjectIcon'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, formatFileSize } from '@/utils'
-import { getAnnouncement, getReadingProgress } from '@/utils/readingProgress'
+import { getReadingProgress } from '@/utils/readingProgress'
 
 export function StudentDashboard() {
   const { user } = useAuth()
@@ -30,9 +30,14 @@ export function StudentDashboard() {
   })
 
   const { data: notes = [], isLoading: loadingNotes } = useQuery({
-    queryKey: ['notes', 'published', user?.id],
-    queryFn: () => fetchNotes({ onlyPublished: true, userId: user?.id }),
+    queryKey: ['notes', 'published', user?.id, 4],
+    queryFn: () => fetchNotes({ onlyPublished: true, userId: user?.id, limit: 4 }),
     enabled: Boolean(user?.id),
+  })
+
+  const { data: announcement = '', isError: announcementError } = useQuery({
+    queryKey: ['announcement'],
+    queryFn: fetchAnnouncement,
   })
 
   const { data: bookmarks = [] } = useQuery({
@@ -49,8 +54,6 @@ export function StudentDashboard() {
 
   const firstName = user?.full_name?.split(' ')[0] ?? 'Student'
   const continueItems = getReadingProgress()
-  const announcement = getAnnouncement()
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
@@ -85,6 +88,9 @@ export function StudentDashboard() {
         <div className="rounded-xl border border-blue-200 bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#1D4ED8]">
           {announcement}
         </div>
+      )}
+      {announcementError && (
+        <p role="alert" className="text-sm text-red-700">The student announcement could not be loaded.</p>
       )}
 
       {/* Continue Learning */}

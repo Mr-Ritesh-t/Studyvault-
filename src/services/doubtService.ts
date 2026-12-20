@@ -93,7 +93,6 @@ export async function fetchDoubtById(id: string): Promise<Doubt | null> {
 }
 
 export async function createDoubt(payload: {
-  user_id: string
   note_id: string
   subject_id: string
   chapter_id: string
@@ -103,21 +102,17 @@ export async function createDoubt(payload: {
   question: string
 }): Promise<Doubt> {
   const sb = requireSupabase()
-  const { data, error } = await sb
-    .from('doubts')
-    .insert({ ...payload, status: 'pending' })
-    .select()
-    .single()
-  if (error) throw error
-
-  // Insert the initial question as the first conversation message
-  await sb.from('doubt_messages').insert({
-    doubt_id: data.id,
-    sender_id: payload.user_id,
-    sender_role: 'student',
-    message: payload.question,
+  const { data, error } = await sb.rpc('create_doubt_with_message', {
+    p_note_id: payload.note_id,
+    p_subject_id: payload.subject_id,
+    p_chapter_id: payload.chapter_id,
+    p_annotation_id: payload.annotation_id ?? null,
+    p_page_number: payload.page_number,
+    p_selected_text: payload.selected_text ?? null,
+    p_question: payload.question,
   })
-
+  if (error) throw error
+  if (!data) throw new Error('Doubt was not created.')
   return data as Doubt
 }
 
@@ -126,19 +121,21 @@ export async function updateDoubtStatus(
   status: DoubtStatus,
   studentId?: string,
   noteTitle?: string
-): Promise<void> {
+): Promise<{ notificationError?: string }> {
   const sb = requireSupabase()
   const { error } = await sb.from('doubts').update({ status }).eq('id', id)
   if (error) throw error
 
   if (studentId) {
-    await sb.from('notifications').insert({
+    const { error: notificationError } = await sb.from('notifications').insert({
       user_id: studentId,
       title: 'Doubt Status Updated',
       message: `Your doubt${noteTitle ? ` on "${noteTitle}"` : ''} is now ${status.replace('_', ' ')}.`,
       type: 'request_update',
     })
+    return { notificationError: notificationError?.message }
   }
+  return {}
 }
 
 // ---------------------------------------------------------------------------
@@ -163,7 +160,7 @@ export async function sendDoubtMessage(payload: {
   attachment?: File | null
   notify_student_id?: string
   note_title?: string
-}): Promise<DoubtMessage> {
+}): Promise<{ message: DoubtMessage; warning?: string }> {
   const sb = requireSupabase()
   let attachment_path: string | null = null
   let attachment_name: string | null = null
@@ -190,21 +187,32 @@ export async function sendDoubtMessage(payload: {
     })
     .select('*, sender:profiles(id, full_name, email, role)')
     .single()
-  if (error) throw error
+  if (error) {
+    if (attachment_path) {
+      const { error: cleanupError } = await sb.storage.from(ATTACHMENTS_BUCKET).remove([attachment_path])
+      if (cleanupError) {
+        throw new Error(`${error.message}. The uploaded attachment also could not be removed: ${cleanupError.message}`)
+      }
+    }
+    throw error
+  }
 
+  const warnings: string[] = []
   if (payload.sender_role === 'admin') {
-    await sb.from('doubts').update({ status: 'answered' }).eq('id', payload.doubt_id)
+    const { error: statusError } = await sb.from('doubts').update({ status: 'answered' }).eq('id', payload.doubt_id)
+    if (statusError) warnings.push(`The reply was sent, but the doubt status was not updated: ${statusError.message}`)
     if (payload.notify_student_id) {
-      await sb.from('notifications').insert({
+      const { error: notificationError } = await sb.from('notifications').insert({
         user_id: payload.notify_student_id,
         title: 'Admin Answered Your Doubt',
         message: `You received a response${payload.note_title ? ` on "${payload.note_title}"` : ''}.`,
         type: 'request_completed',
       })
+      if (notificationError) warnings.push(`The reply was sent, but the student notification failed: ${notificationError.message}`)
     }
   }
 
-  return data as DoubtMessage
+  return { message: data as DoubtMessage, warning: warnings.length ? warnings.join(' ') : undefined }
 }
 
 export async function getAttachmentSignedUrl(path: string): Promise<string | null> {

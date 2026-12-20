@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react'
 interface SubjectChartDatum {
   name: string
   notes: number
-  chapters: number
 }
 
 interface Particle {
@@ -38,8 +37,8 @@ export function ParticleSubjectChart({ data }: { data: SubjectChartDatum[] }) {
     canvas.height = height * dpr
     ctx.scale(dpr, dpr)
 
-    const items = data.length > 0 ? data : [{ name: 'No data', notes: 0, chapters: 0 }]
-    const maxVal = Math.max(1, ...items.map((d) => d.notes + d.chapters))
+    const items = data.length > 0 ? data : [{ name: 'No data', notes: 0 }]
+    const maxVal = Math.max(1, ...items.map((d) => d.notes))
 
     const padX = 24
     const padTop = 22
@@ -51,11 +50,10 @@ export function ParticleSubjectChart({ data }: { data: SubjectChartDatum[] }) {
     const particles: Particle[] = []
 
     items.forEach((item, i) => {
-      const total = item.notes + item.chapters
-      const fillRatio = total / maxVal
-      const fillH = Math.max(total > 0 ? 14 : 0, fillRatio * (chartH - 8))
+      const fillRatio = item.notes / maxVal
+      const fillH = Math.max(item.notes > 0 ? 14 : 0, fillRatio * (chartH - 8))
       const tubeX = padX + i * slotW + (slotW - tubeW) / 2
-      const count = total === 0 ? 0 : Math.min(90, Math.max(18, Math.round(fillRatio * 85)))
+      const count = item.notes === 0 ? 0 : Math.min(90, Math.max(18, Math.round(fillRatio * 85)))
 
       for (let p = 0; p < count; p++) {
         particles.push({
@@ -97,11 +95,10 @@ export function ParticleSubjectChart({ data }: { data: SubjectChartDatum[] }) {
         ctx.restore()
 
         // Value label above tube
-        const total = item.notes + item.chapters
         ctx.fillStyle = '#1D4ED8'
         ctx.font = '600 11px Inter, system-ui, sans-serif'
         ctx.textAlign = 'center'
-        ctx.fillText(String(total), tubeX + tubeW / 2, padTop - 7)
+        ctx.fillText(String(item.notes), tubeX + tubeW / 2, padTop - 7)
 
         // Subject label below tube
         ctx.fillStyle = '#737373'

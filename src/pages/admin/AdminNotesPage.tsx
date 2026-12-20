@@ -26,15 +26,18 @@ export function AdminNotesPage() {
       toast.success('Note updated')
       queryClient.invalidateQueries({ queryKey: ['notes'] })
     },
+    onError: (e: Error) => toast.error(e.message),
   })
 
   const delMutation = useMutation({
     mutationFn: ({ id, path }: { id: string; path: string }) => deleteNote(id, path),
-    onSuccess: () => {
-      toast.success('Note deleted')
+    onSuccess: (result) => {
+      if (result.storageWarning) toast.warning(result.storageWarning)
+      else toast.success('Note deleted')
       queryClient.invalidateQueries({ queryKey: ['notes'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
     },
+    onError: (e: Error) => toast.error(e.message),
   })
 
   const filtered = notes.filter(
