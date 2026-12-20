@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Share } from '@capacitor/share'
 import { Capacitor } from '@capacitor/core'
@@ -32,6 +32,8 @@ import { saveReadingProgress } from '@/utils/readingProgress'
 
 export function NoteViewerPage() {
   const { noteId } = useParams<{ noteId: string }>()
+  const pathname = useLocation().pathname
+  const basePath = pathname.startsWith('/admin/view-notes') ? '/admin/view-notes' : pathname.startsWith('/admin') ? '/admin' : '/student'
   const { user, isConfigured } = useAuth()
   const queryClient = useQueryClient()
   const [zoom, setZoom] = useState(100)
@@ -41,6 +43,26 @@ export function NoteViewerPage() {
   const [annotationType, setAnnotationType] = useState<AnnotationType>('highlight')
   const [selectedText, setSelectedText] = useState('')
   const [question, setQuestion] = useState('')
+  const [personalImp, setPersonalImp] = useState('')
+
+  useEffect(() => {
+    if (!noteId) return
+    try {
+      setPersonalImp(localStorage.getItem(`studyvault_imp_${noteId}`) ?? '')
+    } catch {
+      // ignore storage errors
+    }
+  }, [noteId])
+
+  const savePersonalImp = () => {
+    if (!noteId) return
+    try {
+      localStorage.setItem(`studyvault_imp_${noteId}`, personalImp)
+      toast.success('Personal IMP / doubt note saved!')
+    } catch {
+      toast.error('Could not save note.')
+    }
+  }
 
   const { data: note, isLoading } = useQuery({
     queryKey: ['note', noteId, user?.id],
@@ -148,7 +170,7 @@ export function NoteViewerPage() {
         <h2 className="mt-3 text-lg font-semibold text-[#171717]">Note not found</h2>
         <p className="mt-1 text-sm text-[#737373]">This note may have been removed or unpublished.</p>
         <Button asChild className="mt-4">
-          <Link to="/student/subjects">Browse Subjects</Link>
+          <Link to={basePath === '/admin/view-notes' ? '/admin/view-notes' : basePath === '/admin' ? '/admin/notes' : '/student/subjects'}>Browse Subjects</Link>
         </Button>
       </div>
     )
@@ -172,7 +194,7 @@ export function NoteViewerPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-soft">
         <div className="flex items-center gap-3 min-w-0">
           <Link
-            to={`/student/chapters/${note.chapter_id}`}
+            to={`${basePath}/chapters/${note.chapter_id}`}
             className="rounded-lg p-1.5 text-[#737373] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -348,6 +370,24 @@ export function NoteViewerPage() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Personal IMPs & Private Doubt Notes */}
+      <div className="rounded-xl border border-[#DBEAFE] bg-white p-4 shadow-soft space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-bold text-[#0F172A]">My IMPs &amp; Private Notes</h2>
+            <p className="text-xs text-[#737373]">Jot down important points or personal doubts for this note.</p>
+          </div>
+          <Button size="sm" onClick={savePersonalImp}>
+            Save
+          </Button>
+        </div>
+        <Textarea
+          value={personalImp}
+          onChange={(e) => setPersonalImp(e.target.value)}
+          className="min-h-[90px]"
+        />
       </div>
     </div>
   )

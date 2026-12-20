@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, ChevronRight, Search } from 'lucide-react'
 import { fetchSubjects } from '@/services/studyVaultService'
@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function SubjectsPage() {
   const [query, setQuery] = useState('')
+  const basePath = useLocation().pathname.startsWith('/admin/view-notes') ? '/admin/view-notes' : '/student'
   const { data: subjects = [], isLoading } = useQuery({
     queryKey: ['subjects', 'published'],
     queryFn: () => fetchSubjects(true),
@@ -52,7 +53,7 @@ export function SubjectsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((subject) => (
-            <Link key={subject.id} to={`/student/subjects/${subject.id}`}>
+            <Link key={subject.id} to={`${basePath}/subjects/${subject.id}`}>
               <Card className="h-full p-5 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
                 <div className="flex items-start justify-between gap-3">
                   <SubjectIcon name={subject.icon} />

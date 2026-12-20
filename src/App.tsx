@@ -94,8 +94,14 @@ export default function App() {
                   <Route index element={<Navigate to="dashboard" replace />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
                   <Route path="subjects" element={<AdminSubjectsPage />} />
+                  <Route path="subjects/:subjectId" element={<SubjectDetailPage />} />
                   <Route path="chapters" element={<AdminChaptersPage />} />
+                  <Route path="chapters/:chapterId" element={<ChapterNotesPage />} />
                   <Route path="notes" element={<AdminNotesPage />} />
+                  <Route path="view-notes" element={<SubjectsPage />} />
+                  <Route path="view-notes/subjects/:subjectId" element={<SubjectDetailPage />} />
+                  <Route path="view-notes/chapters/:chapterId" element={<ChapterNotesPage />} />
+                  <Route path="view-notes/notes/:noteId" element={<NoteViewerPage />} />
                   <Route path="notes/:noteId" element={<NoteViewerPage />} />
                   <Route path="upload" element={<AdminUploadPage />} />
                   <Route path="requests" element={<AdminRequestsPage />} />

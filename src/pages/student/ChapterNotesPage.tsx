@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Bookmark, Download, FileText, Eye } from 'lucide-react'
 import { toast } from 'sonner'
@@ -12,6 +12,9 @@ import { formatDate, formatFileSize } from '@/utils'
 
 export function ChapterNotesPage() {
   const { chapterId } = useParams<{ chapterId: string }>()
+  const pathname = useLocation().pathname
+  const basePath = pathname.startsWith('/admin/view-notes') ? '/admin/view-notes' : pathname.startsWith('/admin') ? '/admin' : '/student'
+  const subjectsPath = basePath === '/admin/view-notes' ? '/admin/view-notes' : basePath === '/admin' ? '/admin/chapters' : '/student/subjects'
   const { user } = useAuth()
   const queryClient = useQueryClient()
 
@@ -39,7 +42,7 @@ export function ChapterNotesPage() {
   return (
     <div className="space-y-6">
       <Link
-        to={chapter ? `/student/subjects/${chapter.subject_id}` : '/student/subjects'}
+        to={chapter ? `${basePath}/subjects/${chapter.subject_id}` : subjectsPath}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#2563EB]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Chapters
@@ -94,13 +97,13 @@ export function ChapterNotesPage() {
                     onClick={() => toast.info('Opening note viewer for secure download.')}
                     asChild
                   >
-                    <Link to={`/student/notes/${note.id}`}>
+                    <Link to={`${basePath}/notes/${note.id}`}>
                       <Download className="h-4 w-4" />
                     </Link>
                   </Button>
                 )}
                 <Button size="sm" asChild>
-                  <Link to={`/student/notes/${note.id}`}>
+                  <Link to={`${basePath}/notes/${note.id}`}>
                     <Eye className="h-4 w-4" /> Read
                   </Link>
                 </Button>

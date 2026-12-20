@@ -93,7 +93,9 @@ export function MobileSlideMenu({ items, subtitle }: MobileSlideMenuProps) {
           {/* Menu Items */}
           <nav className="flex-1 space-y-1 overflow-y-auto px-3">
             {items.map(({ label, to, icon: Icon }) => {
-              const active = location.pathname === to
+              const active = location.pathname === to || (
+                to === '/admin/view-notes' && location.pathname.startsWith('/admin/view-notes/')
+              )
               return (
                 <Link
                   key={to}

@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ChevronRight, FolderTree } from 'lucide-react'
 import { fetchChapters, fetchSubjects } from '@/services/studyVaultService'
@@ -10,6 +10,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function SubjectDetailPage() {
   const { subjectId } = useParams<{ subjectId: string }>()
+  const pathname = useLocation().pathname
+  const basePath = pathname.startsWith('/admin/view-notes') ? '/admin/view-notes' : pathname.startsWith('/admin') ? '/admin' : '/student'
+  const subjectsPath = basePath === '/admin/view-notes' ? '/admin/view-notes' : basePath === '/admin' ? '/admin/subjects' : '/student/subjects'
 
   const { data: subjects = [] } = useQuery({
     queryKey: ['subjects', 'published'],
@@ -26,7 +29,7 @@ export function SubjectDetailPage() {
   return (
     <div className="space-y-6">
       <Link
-        to="/student/subjects"
+        to={subjectsPath}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#2563EB]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Subjects
@@ -62,7 +65,7 @@ export function SubjectDetailPage() {
         ) : (
           <div className="space-y-3">
             {chapters.map((chapter) => (
-              <Link key={chapter.id} to={`/student/chapters/${chapter.id}`}>
+              <Link key={chapter.id} to={`${basePath}/chapters/${chapter.id}`}>
                 <Card className="flex items-center gap-4 p-4 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-sm font-bold text-[#2563EB]">
                     {String(chapter.chapter_number).padStart(2, '0')}

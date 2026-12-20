@@ -24,6 +24,7 @@ const ADMIN_NAV = [
   { label: 'Subjects', to: '/admin/subjects', icon: BookOpen },
   { label: 'Chapters', to: '/admin/chapters', icon: FolderTree },
   { label: 'Notes', to: '/admin/notes', icon: FileText },
+  { label: 'View Notes', to: '/admin/view-notes', icon: BookOpen },
   { label: 'Upload Note', to: '/admin/upload', icon: Upload },
   { label: 'Requests', to: '/admin/requests', icon: MessageSquare },
   { label: 'Doubts', to: '/admin/doubts', icon: HelpCircle },
@@ -58,7 +59,9 @@ export function AdminLayout() {
           </div>
           <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
             {ADMIN_NAV.map(({ label, to, icon: Icon }) => {
-              const active = location.pathname === to
+              const active = location.pathname === to || (
+                to === '/admin/view-notes' && location.pathname.startsWith('/admin/view-notes/')
+              )
               return (
                 <Link
                   key={to}
