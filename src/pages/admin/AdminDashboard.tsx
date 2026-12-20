@@ -12,20 +12,12 @@ import {
   Users,
 } from 'lucide-react'
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import {
   fetchAdminStats,
   fetchNoteRequests,
   fetchNotes,
   fetchSubjects,
 } from '@/services/studyVaultService'
+import { ParticleSubjectChart } from '@/components/shared/ParticleSubjectChart'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn, formatDate, REQUEST_STATUS_META } from '@/utils'
@@ -86,23 +78,13 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* Analytics Chart */}
+        {/* Particle Glass-Tube Subject Chart */}
         <Card className="p-5 lg:col-span-3">
-          <h2 className="mb-4 text-base font-semibold text-[#171717]">Content Overview by Subject</h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#737373', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fill: '#737373', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{ borderRadius: 10, border: '1px solid #E5E7EB', fontSize: 12 }}
-                />
-                <Bar dataKey="notes" name="Notes" fill="#2563EB" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="chapters" name="Chapters" fill="#38BDF8" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[#171717]">Content Overview by Subject</h2>
+            <span className="text-[11px] font-medium text-[#2563EB]">Notes + Chapters</span>
           </div>
+          <ParticleSubjectChart data={chartData} />
         </Card>
 
         {/* Quick Actions */}

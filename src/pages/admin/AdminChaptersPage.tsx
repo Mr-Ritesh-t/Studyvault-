@@ -89,11 +89,11 @@ export function AdminChaptersPage() {
           </div>
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Chapter Title *</label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Deadlocks" />
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Description</label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Key topics in this chapter..." />
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <Button type="submit" className="w-full">
             <Plus className="h-4 w-4" /> Create Chapter

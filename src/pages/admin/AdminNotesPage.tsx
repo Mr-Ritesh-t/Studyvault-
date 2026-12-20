@@ -59,7 +59,7 @@ export function AdminNotesPage() {
 
       <div className="relative max-w-md">
         <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes or subjects..." className="pl-9 bg-white" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9 bg-white" />
       </div>
 
       <div className="space-y-3">
@@ -80,6 +80,11 @@ export function AdminNotesPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" asChild>
+                <Link to={`/admin/notes/${n.id}`}>
+                  <Eye className="h-3.5 w-3.5" /> View
+                </Link>
+              </Button>
               <Button
                 size="sm"
                 variant="outline"

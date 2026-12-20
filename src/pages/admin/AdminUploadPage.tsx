@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileUp, Loader2, Upload, X } from 'lucide-react'
+import { Camera, FileText, FileUp, Image as ImageIcon, Loader2, Upload, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchChapters, fetchSubjects, uploadNoteFile } from '@/services/studyVaultService'
@@ -9,20 +9,24 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { ALLOWED_FILE_TYPES, formatFileSize, MAX_FILE_SIZE_BYTES } from '@/utils'
+import { ALLOWED_FILE_TYPES, cn, formatFileSize, MAX_FILE_SIZE_BYTES } from '@/utils'
+
+type UploadMode = 'file' | 'photos' | 'text'
 
 export function AdminUploadPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
+  const [mode, setMode] = useState<UploadMode>('file')
   const [subjectId, setSubjectId] = useState('')
   const [chapterId, setChapterId] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [allowDownload, setAllowDownload] = useState(true)
   const [isPublished, setIsPublished] = useState(true)
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const [textContent, setTextContent] = useState('')
   const [progress, setProgress] = useState(0)
 
   const { data: subjects = [] } = useQuery({ queryKey: ['subjects', 'all'], queryFn: () => fetchSubjects(false) })
@@ -32,50 +36,83 @@ export function AdminUploadPage() {
     enabled: Boolean(subjectId),
   })
 
-  const handleFileChange = (selected: File | null) => {
-    if (!selected) return
-    if (!ALLOWED_FILE_TYPES.includes(selected.type)) {
-      toast.error('Only PDF, JPG, JPEG, PNG, and WebP files are allowed.')
-      return
+  const addFiles = (selectedList: FileList | null) => {
+    if (!selectedList || selectedList.length === 0) return
+    const valid: File[] = []
+    for (const f of Array.from(selectedList)) {
+      if (!ALLOWED_FILE_TYPES.includes(f.type)) {
+        toast.error(`Skipped "${f.name}" — only PDF, JPG, PNG, WebP allowed.`)
+        continue
+      }
+      if (f.size > MAX_FILE_SIZE_BYTES) {
+        toast.error(`Skipped "${f.name}" — must be smaller than 25 MB.`)
+        continue
+      }
+      valid.push(f)
     }
-    if (selected.size > MAX_FILE_SIZE_BYTES) {
-      toast.error('File must be smaller than 25 MB.')
-      return
+    if (valid.length === 0) return
+    setFiles((prev) => (mode === 'file' ? [valid[0]] : [...prev, ...valid]))
+    if (!title && valid[0]) {
+      setTitle(valid[0].name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '))
     }
-    setFile(selected)
-    if (!title) {
-      setTitle(selected.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '))
-    }
+  }
+
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index))
   }
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error('Please choose a file to upload.')
-      setProgress(25)
-      const timer = setInterval(() => {
-        setProgress((p) => (p < 85 ? p + 15 : p))
-      }, 150)
-      try {
-        const res = await uploadNoteFile(
+      if (mode === 'text') {
+        if (!textContent.trim()) throw new Error('Please write your text note content.')
+        const safeName = `${title.trim().replace(/[^a-z0-9]+/gi, '_').toLowerCase() || 'note'}.txt`
+        const textFile = new File([textContent.trim()], safeName, { type: 'text/plain' })
+        setProgress(50)
+        await uploadNoteFile(
           {
             subject_id: subjectId,
             chapter_id: chapterId,
             title: title.trim(),
+            description: description.trim() || textContent.trim().slice(0, 180),
+            allow_download: allowDownload,
+            is_published: isPublished,
+            uploaded_by: user!.id,
+          },
+          textFile
+        )
+        setProgress(100)
+        return
+      }
+
+      if (files.length === 0) throw new Error('Please select at least one file or photo.')
+
+      for (let i = 0; i < files.length; i++) {
+        const currentFile = files[i]
+        const noteTitle =
+          files.length === 1 ? title.trim() : `${title.trim()} (${i + 1}/${files.length})`
+        await uploadNoteFile(
+          {
+            subject_id: subjectId,
+            chapter_id: chapterId,
+            title: noteTitle,
             description: description.trim(),
             allow_download: allowDownload,
             is_published: isPublished,
             uploaded_by: user!.id,
           },
-          file
+          currentFile
         )
-        setProgress(100)
-        return res
-      } finally {
-        clearInterval(timer)
+        setProgress(Math.round(((i + 1) / files.length) * 100))
       }
     },
     onSuccess: () => {
-      toast.success('Note uploaded successfully!')
+      toast.success(
+        mode === 'text'
+          ? 'Text note saved!'
+          : files.length > 1
+            ? `${files.length} photos uploaded!`
+            : 'Note uploaded successfully!'
+      )
       queryClient.invalidateQueries({ queryKey: ['notes'] })
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
@@ -91,7 +128,33 @@ export function AdminUploadPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#171717]">Upload Note</h1>
-        <p className="text-sm text-[#737373]">Upload a PDF or image note directly into a subject chapter.</p>
+        <p className="text-sm text-[#737373]">Upload PDFs, take multiple camera photos, or write text notes.</p>
+      </div>
+
+      {/* Mode Switcher */}
+      <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#E5E7EB] bg-white p-1.5">
+        {([
+          { id: 'file', label: 'PDF / File', icon: FileUp },
+          { id: 'photos', label: 'Camera / Photos', icon: Camera },
+          { id: 'text', label: 'Text Note', icon: FileText },
+        ] as const).map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => {
+              setMode(id)
+              setFiles([])
+              setProgress(0)
+            }}
+            className={cn(
+              'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors',
+              mode === id ? 'bg-[#2563EB] text-white' : 'text-[#737373] hover:bg-[#EFF6FF] hover:text-[#171717]'
+            )}
+          >
+            <Icon className="h-4 w-4" />
+            <span className="truncate">{label}</span>
+          </button>
+        ))}
       </div>
 
       <Card className="p-6">
@@ -100,7 +163,6 @@ export function AdminUploadPage() {
             e.preventDefault()
             if (!subjectId || !chapterId) return toast.error('Select both a subject and a chapter.')
             if (!title.trim()) return toast.error('Enter a note title.')
-            if (!file) return toast.error('Select a PDF or image file.')
             uploadMutation.mutate()
           }}
           className="space-y-4"
@@ -140,44 +202,94 @@ export function AdminUploadPage() {
 
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Note Title *</label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Process Management — Notes" />
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Description</label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed notes with examples and diagrams..." />
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-[#171717]">Select File (PDF / Image) *</label>
-            {file ? (
-              <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-[#EFF6FF] p-3.5">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-[#171717]">{file.name}</p>
-                  <p className="text-xs text-[#737373]">{formatFileSize(file.size)}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFile(null)}
-                  className="rounded-md p-1 text-[#737373] hover:bg-white hover:text-[#DC2626]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ) : (
+          {mode === 'file' && (
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#171717]">Select File (PDF / Image) *</label>
               <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E5E7EB] bg-[#FAFAFA] px-4 py-8 text-center transition-colors hover:border-[#2563EB]/50 hover:bg-[#EFF6FF]/50">
                 <FileUp className="h-8 w-8 text-[#2563EB]" />
-                <p className="mt-2 text-sm font-medium text-[#171717]">Click to choose a PDF or image</p>
-                <p className="mt-1 text-xs text-[#737373]">PDF, JPG, PNG, WebP up to 25 MB</p>
+                <p className="mt-2 text-sm font-medium text-[#171717]">Choose PDF or Image</p>
+                <p className="mt-1 text-xs text-[#737373]">Max 25 MB</p>
                 <input
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png,.webp"
                   className="hidden"
-                  onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                  onChange={(e) => addFiles(e.target.files)}
                 />
               </label>
-            )}
-          </div>
+            </div>
+          )}
+
+          {mode === 'photos' && (
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#171717]">Camera or Gallery (Multiple Photos) *</label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#2563EB]/40 bg-[#EFF6FF]/50 px-4 py-6 text-center hover:bg-[#EFF6FF]">
+                  <Camera className="h-7 w-7 text-[#2563EB]" />
+                  <span className="mt-1.5 text-xs font-semibold text-[#1D4ED8]">Take Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(e) => addFiles(e.target.files)}
+                  />
+                </label>
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E5E7EB] bg-[#FAFAFA] px-4 py-6 text-center hover:border-[#2563EB]/50">
+                  <ImageIcon className="h-7 w-7 text-[#2563EB]" />
+                  <span className="mt-1.5 text-xs font-semibold text-[#171717]">Pick Multiple</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => addFiles(e.target.files)}
+                  />
+                </label>
+              </div>
+            </div>
+          )}
+
+          {mode === 'text' && (
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-[#171717]">Write Note Text *</label>
+              <Textarea
+                value={textContent}
+                onChange={(e) => setTextContent(e.target.value)}
+                className="min-h-[180px]"
+              />
+            </div>
+          )}
+
+          {mode !== 'text' && files.length > 0 && (
+            <div className="space-y-2">
+              {files.map((f, idx) => (
+                <div
+                  key={`${f.name}-${idx}`}
+                  className="flex items-center justify-between rounded-xl border border-blue-200 bg-[#EFF6FF] p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-[#171717]">{f.name}</p>
+                    <p className="text-xs text-[#737373]">{formatFileSize(f.size)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeFile(idx)}
+                    className="rounded-md p-1 text-[#737373] hover:bg-white hover:text-[#DC2626]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-6 pt-1">
             <label className="flex items-center gap-2 text-sm text-[#171717]">
@@ -214,7 +326,11 @@ export function AdminUploadPage() {
 
           <Button type="submit" size="lg" className="w-full" disabled={uploadMutation.isPending}>
             {uploadMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            Upload Note
+            {mode === 'text'
+              ? 'Save Text Note'
+              : files.length > 1
+                ? `Upload ${files.length} Photos`
+                : 'Upload Note'}
           </Button>
         </form>
       </Card>

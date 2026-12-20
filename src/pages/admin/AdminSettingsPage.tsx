@@ -1,10 +1,22 @@
-import { CheckCircle2, Database, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle2, Database, Megaphone, ShieldCheck } from 'lucide-react'
+import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
+import { getAnnouncement, setAnnouncement } from '@/utils/readingProgress'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 export function AdminSettingsPage() {
   const { isConfigured } = useAuth()
+  const [bannerText, setBannerText] = useState(() => getAnnouncement())
+
+  const handleSaveAnnouncement = (e: React.FormEvent) => {
+    e.preventDefault()
+    setAnnouncement(bannerText)
+    toast.success(bannerText.trim() ? 'Announcement updated!' : 'Announcement cleared.')
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -12,6 +24,38 @@ export function AdminSettingsPage() {
         <h1 className="text-2xl font-bold text-[#171717]">Settings</h1>
         <p className="text-sm text-[#737373]">Backend connection status and security configuration.</p>
       </div>
+
+      <Card className="p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+            <Megaphone className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-[#171717]">Student Announcement Banner</h2>
+            <p className="text-xs text-[#737373]">Shown at the top of the student dashboard (leave empty to hide).</p>
+          </div>
+        </div>
+        <form onSubmit={handleSaveAnnouncement} className="flex flex-col gap-2.5 sm:flex-row">
+          <Input
+            value={bannerText}
+            onChange={(e) => setBannerText(e.target.value)}
+          />
+          <Button type="submit">Save Banner</Button>
+          {bannerText && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setBannerText('')
+                setAnnouncement('')
+                toast.success('Announcement cleared.')
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </form>
+      </Card>
 
       <Card className="p-6 space-y-4">
         <div className="flex items-center justify-between">

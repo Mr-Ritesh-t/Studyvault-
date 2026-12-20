@@ -135,7 +135,6 @@ export function AdminDoubtsPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search doubts..."
             className="h-9 pl-9 bg-white"
           />
         </div>
@@ -282,7 +281,6 @@ export function AdminDoubtsPage() {
                 <Textarea
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Write your manual explanation for the student..."
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#EFF6FF]">

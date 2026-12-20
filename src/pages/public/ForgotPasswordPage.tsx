@@ -44,7 +44,7 @@ export function ForgotPasswordPage() {
             <label className="text-sm font-medium text-[#171717]">Email</label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-              <Input {...register('email')} type="email" placeholder="you@university.edu" className="pl-9" />
+              <Input {...register('email')} type="email" className="pl-9" />
             </div>
             {errors.email && <p className="text-xs text-[#DC2626]">{errors.email.message}</p>}
           </div>

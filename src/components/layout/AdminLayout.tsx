@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import { Logo } from '@/components/shared/Logo'
 import { DemoBanner } from '@/components/shared/DemoBanner'
+import { AnimatedBottomNav } from '@/components/shared/AnimatedBottomNav'
+import { MobileSlideMenu } from '@/components/shared/MobileSlideMenu'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn, getInitials } from '@/utils'
 
@@ -105,9 +107,18 @@ export function AdminLayout() {
               <Logo size="sm" />
               <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#2563EB]">ADMIN</span>
             </Link>
-            <button onClick={handleLogout} className="rounded-lg p-2 text-[#737373] hover:bg-[#EFF6FF]">
-              <LogOut className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Logout"
+                aria-label="Logout"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-[#DC2626] transition-colors hover:bg-red-100 active:scale-95"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+              <MobileSlideMenu items={ADMIN_NAV} subtitle="Administrator" />
+            </div>
           </header>
 
           <main className="flex-1 px-4 py-6 pb-24 lg:px-8 lg:pb-8 max-w-6xl w-full mx-auto">
@@ -116,34 +127,16 @@ export function AdminLayout() {
         </div>
       </div>
 
-      {/* Mobile Bottom Nav */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5E7EB] bg-white pt-2 lg:hidden"
-        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
-      >
-        {[
+      {/* Animated Floating Pill Bottom Nav */}
+      <AnimatedBottomNav
+        items={[
           { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
           { label: 'Subjects', to: '/admin/subjects', icon: BookOpen },
           { label: 'Upload', to: '/admin/upload', icon: Upload },
-          { label: 'Requests', to: '/admin/requests', icon: MessageSquare },
+          { label: 'Doubts', to: '/admin/doubts', icon: HelpCircle },
           { label: 'Students', to: '/admin/students', icon: Users },
-        ].map(({ label, to, icon: Icon }) => {
-          const active = location.pathname === to
-          return (
-            <Link
-              key={to}
-              to={to}
-              className={cn(
-                'flex flex-col items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors',
-                active ? 'text-[#2563EB]' : 'text-[#737373]'
-              )}
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          )
-        })}
-      </nav>
+        ]}
+      />
     </div>
   )
 }

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 import { Logo } from '@/components/shared/Logo'
 import { DemoBanner } from '@/components/shared/DemoBanner'
+import { AnimatedBottomNav } from '@/components/shared/AnimatedBottomNav'
+import { MobileSlideMenu } from '@/components/shared/MobileSlideMenu'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn, getInitials } from '@/utils'
 import { useQuery } from '@tanstack/react-query'
@@ -135,12 +137,21 @@ export function StudentLayout() {
                   <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#DC2626]" />
                 )}
               </Link>
-              <Link
-                to="/student/profile"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2563EB] text-xs font-semibold text-white"
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Logout"
+                aria-label="Logout"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-[#DC2626] transition-colors hover:bg-red-100 active:scale-95"
               >
-                {getInitials(user?.full_name ?? 'ST')}
-              </Link>
+                <LogOut className="h-4 w-4" />
+              </button>
+              <MobileSlideMenu
+                items={[
+                  ...NAV_ITEMS,
+                  { label: 'Notifications', to: '/student/notifications', icon: Bell },
+                ]}
+              />
             </div>
           </header>
 
@@ -150,28 +161,10 @@ export function StudentLayout() {
         </div>
       </div>
 
-      {/* Mobile Bottom Nav */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5E7EB] bg-white pt-2 lg:hidden"
-        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
-      >
-        {NAV_ITEMS.filter((i) => i.label !== 'Search').map(({ label, to, icon: Icon }) => {
-          const active = location.pathname === to || location.pathname.startsWith(to + '/')
-          return (
-            <Link
-              key={to}
-              to={to}
-              className={cn(
-                'flex flex-col items-center gap-1 px-3 py-1 text-[11px] font-medium transition-colors',
-                active ? 'text-[#2563EB]' : 'text-[#737373]'
-              )}
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          )
-        })}
-      </nav>
+      {/* Animated Floating Pill Bottom Nav */}
+      <AnimatedBottomNav
+        items={NAV_ITEMS.filter((i) => i.label !== 'Search' && i.label !== 'My Doubts').slice(0, 5)}
+      />
     </div>
   )
 }

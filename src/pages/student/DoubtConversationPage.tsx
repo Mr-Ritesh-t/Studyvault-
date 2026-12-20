@@ -188,7 +188,6 @@ export function DoubtConversationPage() {
           <Textarea
             value={reply}
             onChange={(e) => setReply(e.target.value)}
-            placeholder="Write a follow-up question for the admin..."
           />
           <div className="flex justify-end">
             <Button type="submit" disabled={sendMutation.isPending || !reply.trim()}>

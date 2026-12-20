@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
+import { PageFlipNotebook } from '@/components/shared/PageFlipNotebook'
 
 const FEATURES = [
   {
@@ -117,6 +118,9 @@ export function LandingPage() {
                 <CheckCircle2 className="h-4 w-4 text-[#2563EB]" /> Fast note requests
               </span>
             </div>
+          </div>
+          <div className="mt-12">
+            <PageFlipNotebook />
           </div>
         </div>
       </section>

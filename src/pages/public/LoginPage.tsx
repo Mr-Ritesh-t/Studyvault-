@@ -102,7 +102,6 @@ export function LoginPage() {
                 <Input
                   {...register('email')}
                   type="email"
-                  placeholder="you@university.edu"
                   className="h-11 pl-9"
                 />
               </div>
@@ -121,7 +120,6 @@ export function LoginPage() {
                 <Input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
                   className="h-11 pl-9 pr-9"
                 />
                 <button

@@ -64,7 +64,7 @@ export function RegisterPage() {
             <label className="text-sm font-medium text-[#171717]">Full Name</label>
             <div className="relative">
               <User className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-              <Input {...register('full_name')} placeholder="Ritesh Sharma" className="pl-9" />
+              <Input {...register('full_name')} className="pl-9" />
             </div>
             {errors.full_name && <p className="text-xs text-[#DC2626]">{errors.full_name.message}</p>}
           </div>
@@ -73,7 +73,7 @@ export function RegisterPage() {
             <label className="text-sm font-medium text-[#171717]">Email</label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-              <Input {...register('email')} type="email" placeholder="you@university.edu" className="pl-9" />
+              <Input {...register('email')} type="email" className="pl-9" />
             </div>
             {errors.email && <p className="text-xs text-[#DC2626]">{errors.email.message}</p>}
           </div>
@@ -82,7 +82,7 @@ export function RegisterPage() {
             <label className="text-sm font-medium text-[#171717]">Password</label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-              <Input {...register('password')} type="password" placeholder="At least 8 characters" className="pl-9" />
+              <Input {...register('password')} type="password" className="pl-9" />
             </div>
             {errors.password && <p className="text-xs text-[#DC2626]">{errors.password.message}</p>}
           </div>
@@ -91,7 +91,7 @@ export function RegisterPage() {
             <label className="text-sm font-medium text-[#171717]">Confirm Password</label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-              <Input {...register('confirm_password')} type="password" placeholder="Repeat password" className="pl-9" />
+              <Input {...register('confirm_password')} type="password" className="pl-9" />
             </div>
             {errors.confirm_password && (
               <p className="text-xs text-[#DC2626]">{errors.confirm_password.message}</p>

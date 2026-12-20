@@ -51,7 +51,6 @@ export function SearchPage() {
             setQuery(e.target.value)
             setParams(e.target.value ? { q: e.target.value } : {})
           }}
-          placeholder="Search Operating Systems, Process Management, Normalization..."
           className="h-11 pl-10 bg-white"
         />
       </div>

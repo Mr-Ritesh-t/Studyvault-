@@ -34,7 +34,6 @@ export function SubjectsPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search subjects..."
             className="pl-9 bg-white"
           />
         </div>

@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Share } from '@capacitor/share'
+import { Capacitor } from '@capacitor/core'
 import {
   ArrowLeft,
   Bookmark,
@@ -11,6 +13,7 @@ import {
   Maximize2,
   Minimize2,
   Send,
+  Share2,
   X,
   ZoomIn,
   ZoomOut,
@@ -25,6 +28,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, formatFileSize } from '@/utils'
+import { saveReadingProgress } from '@/utils/readingProgress'
 
 export function NoteViewerPage() {
   const { noteId } = useParams<{ noteId: string }>()
@@ -49,6 +53,41 @@ export function NoteViewerPage() {
     queryFn: () => getSignedNoteUrl(note!.file_path),
     enabled: Boolean(note?.file_path && isConfigured),
   })
+
+  useEffect(() => {
+    if (note) {
+      saveReadingProgress({
+        noteId: note.id,
+        title: note.title,
+        subjectName: note.subject?.name,
+        chapterTitle: note.chapter?.title,
+        pageNumber: doubtPage,
+        updatedAt: new Date().toISOString(),
+      })
+    }
+  }, [note, doubtPage])
+
+  const handleShare = async () => {
+    if (!note) return
+    const shareUrl = `${window.location.origin}/student/notes/${note.id}`
+    try {
+      if (Capacitor.isNativePlatform()) {
+        await Share.share({
+          title: note.title,
+          text: `Check out "${note.title}" on StudyVault`,
+          url: shareUrl,
+          dialogTitle: 'Share Study Note',
+        })
+      } else if (navigator.share) {
+        await navigator.share({ title: note.title, text: `Check out "${note.title}" on StudyVault`, url: shareUrl })
+      } else {
+        await navigator.clipboard.writeText(shareUrl)
+        toast.success('Note link copied to clipboard!')
+      }
+    } catch {
+      // user cancelled share sheet
+    }
+  }
 
   const bookmarkMutation = useMutation({
     mutationFn: () => toggleBookmark(user!.id, note!.id),
@@ -165,6 +204,9 @@ export function NoteViewerPage() {
           <Button size="icon" variant="outline" onClick={() => setFullscreen((f) => !f)} title="Fullscreen">
             {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </Button>
+          <Button size="icon" variant="outline" onClick={handleShare} title="Share note">
+            <Share2 className="h-4 w-4" />
+          </Button>
           <Button size="sm" variant="outline" onClick={() => setShowDoubtForm((v) => !v)}>
             <HelpCircle className="h-4 w-4 text-[#2563EB]" />
             <span className="hidden sm:inline">Ask a Doubt</span>
@@ -226,7 +268,6 @@ export function NoteViewerPage() {
               <Input
                 value={selectedText}
                 onChange={(e) => setSelectedText(e.target.value)}
-                placeholder="Paste the confusing line or describe the diagram/formula..."
                 className="bg-white"
               />
             </div>
@@ -235,7 +276,6 @@ export function NoteViewerPage() {
               <Textarea
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Explain what you're stuck on so the admin can give a clear answer..."
                 className="bg-white"
               />
             </div>
@@ -250,17 +290,34 @@ export function NoteViewerPage() {
       )}
 
       {/* PDF / Document Surface */}
-      <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#EFF6FF]/60 p-4 sm:p-8 min-h-[520px] flex justify-center">
+      <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#EFF6FF]/60 p-3 sm:p-6 min-h-[520px] flex flex-col items-center gap-3">
         {signedUrl ? (
-          <iframe
-            src={signedUrl}
-            title={note.title}
-            className="h-[72vh] w-full rounded-lg border border-[#E5E7EB] bg-white shadow-soft"
-            style={{ maxWidth: `${zoom}%` }}
-          />
+          <>
+            {Capacitor.isNativePlatform() ? (
+              <div className="w-full space-y-3">
+                <iframe
+                  src={`https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(signedUrl)}`}
+                  title={note.title}
+                  className="h-[68vh] w-full rounded-lg border border-[#E5E7EB] bg-white shadow-soft"
+                />
+                {note.allow_download && (
+                  <Button className="w-full" onClick={handleDownload}>
+                    <Download className="h-4 w-4" /> Open / Download Full PDF
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <iframe
+                src={signedUrl}
+                title={note.title}
+                className="h-[72vh] w-full rounded-lg border border-[#E5E7EB] bg-white shadow-soft"
+                style={{ maxWidth: `${zoom}%` }}
+              />
+            )}
+          </>
         ) : (
           <div
-            className="w-full rounded-xl border border-[#E5E7EB] bg-white p-8 shadow-card transition-all"
+            className="w-full rounded-xl border border-[#E5E7EB] bg-white p-8 shadow-card"
             style={{ maxWidth: `${Math.min(780 * (zoom / 100), 1100)}px` }}
           >
             <div className="mb-6 flex items-center justify-between border-b border-[#E5E7EB] pb-4">

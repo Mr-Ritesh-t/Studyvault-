@@ -73,7 +73,6 @@ export function AdminRequestsPage() {
                 <Input
                   value={responses[req.id] ?? req.admin_response ?? ''}
                   onChange={(e) => setResponses((prev) => ({ ...prev, [req.id]: e.target.value }))}
-                  placeholder="Write an optional response to the student..."
                 />
 
                 <div className="flex flex-wrap gap-2">

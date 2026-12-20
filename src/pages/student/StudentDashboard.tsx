@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, formatFileSize } from '@/utils'
+import { getAnnouncement, getReadingProgress } from '@/utils/readingProgress'
 
 export function StudentDashboard() {
   const { user } = useAuth()
@@ -47,6 +48,8 @@ export function StudentDashboard() {
   })
 
   const firstName = user?.full_name?.split(' ')[0] ?? 'Student'
+  const continueItems = getReadingProgress()
+  const announcement = getAnnouncement()
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -72,11 +75,42 @@ export function StudentDashboard() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search subjects, chapters, notes..."
             className="pl-9 bg-white"
           />
         </form>
       </div>
+
+      {/* Announcement Banner */}
+      {announcement && (
+        <div className="rounded-xl border border-blue-200 bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#1D4ED8]">
+          {announcement}
+        </div>
+      )}
+
+      {/* Continue Learning */}
+      {continueItems.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-semibold text-[#171717]">Continue Learning</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {continueItems.slice(0, 2).map((item) => (
+              <Link key={item.noteId} to={`/student/notes/${item.noteId}`}>
+                <Card className="flex items-center gap-3.5 p-4 border-blue-200 bg-[#EFF6FF]/60 transition-all hover:border-[#2563EB]/50 hover:shadow-card">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#075985] text-white">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-[#0F172A]">{item.title}</p>
+                    <p className="truncate text-xs text-[#075985]">
+                      {item.subjectName ?? 'Notes'} • Resume Page {item.pageNumber}
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#075985]" />
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Quick Access Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

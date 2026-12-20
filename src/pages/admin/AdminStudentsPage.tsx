@@ -42,7 +42,7 @@ export function AdminStudentsPage() {
 
       <div className="relative max-w-md">
         <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#737373]" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or email..." className="pl-9 bg-white" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9 bg-white" />
       </div>
 
       <div className="space-y-3">

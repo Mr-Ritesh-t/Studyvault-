@@ -96,6 +96,7 @@ export default function App() {
                   <Route path="subjects" element={<AdminSubjectsPage />} />
                   <Route path="chapters" element={<AdminChaptersPage />} />
                   <Route path="notes" element={<AdminNotesPage />} />
+                  <Route path="notes/:noteId" element={<NoteViewerPage />} />
                   <Route path="upload" element={<AdminUploadPage />} />
                   <Route path="requests" element={<AdminRequestsPage />} />
                   <Route path="doubts" element={<AdminDoubtsPage />} />

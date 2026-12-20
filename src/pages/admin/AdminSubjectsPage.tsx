@@ -75,11 +75,11 @@ export function AdminSubjectsPage() {
         >
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Subject Name *</label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Operating Systems" />
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Description</label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Short syllabus overview..." />
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Icon</label>

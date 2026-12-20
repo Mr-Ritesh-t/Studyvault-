@@ -119,19 +119,19 @@ export function RequestsPage() {
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-[#171717]">Custom Chapter / Topic</label>
-              <Input {...register('custom_chapter')} placeholder="e.g. Deadlocks" />
+              <Input {...register('custom_chapter')} />
               {errors.custom_chapter && <p className="text-xs text-[#DC2626]">{errors.custom_chapter.message}</p>}
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-[#171717]">Requested Note Title *</label>
-              <Input {...register('requested_title')} placeholder="e.g. Banker’s Algorithm Solved Examples" />
+              <Input {...register('requested_title')} />
               {errors.requested_title && <p className="text-xs text-[#DC2626]">{errors.requested_title.message}</p>}
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-[#171717]">Additional Details</label>
-              <Textarea {...register('description')} placeholder="Tell us what topics or examples you need..." />
+              <Textarea {...register('description')} />
             </div>
 
             <Button type="submit" className="w-full" disabled={createMutation.isPending}>
