@@ -67,11 +67,11 @@ export const DOUBT_STATUS_META = {
   },
   answered: {
     label: 'Answered',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    className: 'bg-blue-50 text-blue-700 border-blue-200',
   },
   resolved: {
     label: 'Resolved',
-    className: 'bg-green-50 text-[#15803D] border-green-200',
+    className: 'bg-blue-50 text-[#2563EB] border-blue-200',
   },
   reopened: {
     label: 'Reopened',
@@ -90,7 +90,7 @@ export const REQUEST_STATUS_META = {
   },
   approved: {
     label: 'Approved',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    className: 'bg-blue-50 text-blue-700 border-blue-200',
   },
   rejected: {
     label: 'Rejected',
@@ -98,6 +98,6 @@ export const REQUEST_STATUS_META = {
   },
   completed: {
     label: 'Completed',
-    className: 'bg-green-50 text-[#15803D] border-green-200',
+    className: 'bg-blue-50 text-[#2563EB] border-blue-200',
   },
 } as const

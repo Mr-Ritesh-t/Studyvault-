@@ -79,7 +79,7 @@ export function RequestsPage() {
       <div className="lg:col-span-2">
         <Card className="p-5">
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3F7F4] text-[#15803D]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
               <FilePlus2 className="h-5 w-5" />
             </div>
             <div>
@@ -93,7 +93,7 @@ export function RequestsPage() {
               <label className="text-xs font-medium text-[#171717]">Subject *</label>
               <select
                 {...register('subject_id')}
-                className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm focus:border-[#15803D] focus:outline-none"
+                className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none"
               >
                 <option value="">Select subject</option>
                 {subjects.map((s) => (
@@ -108,7 +108,7 @@ export function RequestsPage() {
               <select
                 {...register('chapter_id')}
                 disabled={!selectedSubjectId}
-                className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm focus:border-[#15803D] focus:outline-none disabled:opacity-60"
+                className="flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm focus:border-[#2563EB] focus:outline-none disabled:opacity-60"
               >
                 <option value="">Select chapter or type custom below</option>
                 {chapters.map((c) => (
@@ -153,7 +153,7 @@ export function RequestsPage() {
                 onClick={() => setFilter(tab)}
                 className={cn(
                   'rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors',
-                  filter === tab ? 'bg-[#15803D] text-white' : 'text-[#737373] hover:text-[#171717]'
+                  filter === tab ? 'bg-[#2563EB] text-white' : 'text-[#737373] hover:text-[#171717]'
                 )}
               >
                 {tab}
@@ -191,7 +191,7 @@ export function RequestsPage() {
                     <p className="mt-2 text-xs text-[#737373]">{req.description}</p>
                   )}
                   {req.admin_response && (
-                    <div className="mt-3 rounded-lg bg-[#F3F7F4] p-2.5 text-xs text-[#166534]">
+                    <div className="mt-3 rounded-lg bg-[#EFF6FF] p-2.5 text-xs text-[#1D4ED8]">
                       <strong>Admin Response:</strong> {req.admin_response}
                     </div>
                   )}

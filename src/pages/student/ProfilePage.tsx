@@ -24,7 +24,7 @@ export function ProfilePage() {
 
       <Card className="p-6">
         <div className="flex flex-col items-center gap-4 sm:flex-row">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#15803D] text-xl font-bold text-white">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#2563EB] text-xl font-bold text-white">
             {getInitials(user?.full_name ?? 'ST')}
           </div>
           <div className="text-center sm:text-left">

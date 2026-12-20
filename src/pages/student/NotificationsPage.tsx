@@ -63,10 +63,10 @@ export function NotificationsPage() {
               onClick={() => !n.is_read && markOne.mutate(n.id)}
               className={cn(
                 'flex cursor-pointer items-start gap-3.5 p-4 transition-colors',
-                !n.is_read ? 'border-[#15803D]/30 bg-[#F3F7F4]/70' : 'bg-white'
+                !n.is_read ? 'border-[#2563EB]/30 bg-[#EFF6FF]/70' : 'bg-white'
               )}
             >
-              <div className={cn('mt-1 h-2.5 w-2.5 shrink-0 rounded-full', n.is_read ? 'bg-[#E5E7EB]' : 'bg-[#15803D]')} />
+              <div className={cn('mt-1 h-2.5 w-2.5 shrink-0 rounded-full', n.is_read ? 'bg-[#E5E7EB]' : 'bg-[#2563EB]')} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-[#171717]">{n.title}</p>

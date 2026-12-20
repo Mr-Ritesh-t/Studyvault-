@@ -27,18 +27,18 @@ export function SubjectDetailPage() {
     <div className="space-y-6">
       <Link
         to="/student/subjects"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#15803D]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#2563EB]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Subjects
       </Link>
 
       {subject && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#F3F7F4] p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#EFF6FF] p-5 sm:flex-row sm:items-center">
           <SubjectIcon name={subject.icon} size="lg" className="bg-white shadow-soft" />
           <div className="flex-1">
             <h1 className="text-xl font-bold text-[#171717] sm:text-2xl">{subject.name}</h1>
             <p className="mt-1 text-sm text-[#737373]">{subject.description}</p>
-            <div className="mt-2.5 flex items-center gap-3 text-xs font-semibold text-[#15803D]">
+            <div className="mt-2.5 flex items-center gap-3 text-xs font-semibold text-[#2563EB]">
               <span>{subject.chapter_count ?? chapters.length} Chapters</span>
               <span>•</span>
               <span>{subject.note_count ?? 0} Available Notes</span>
@@ -63,8 +63,8 @@ export function SubjectDetailPage() {
           <div className="space-y-3">
             {chapters.map((chapter) => (
               <Link key={chapter.id} to={`/student/chapters/${chapter.id}`}>
-                <Card className="flex items-center gap-4 p-4 transition-all hover:border-[#15803D]/40 hover:shadow-card">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F7F4] text-sm font-bold text-[#15803D]">
+                <Card className="flex items-center gap-4 p-4 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-sm font-bold text-[#2563EB]">
                     {String(chapter.chapter_number).padStart(2, '0')}
                   </div>
                   <div className="min-w-0 flex-1">

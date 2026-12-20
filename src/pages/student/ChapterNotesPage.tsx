@@ -40,7 +40,7 @@ export function ChapterNotesPage() {
     <div className="space-y-6">
       <Link
         to={chapter ? `/student/subjects/${chapter.subject_id}` : '/student/subjects'}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#15803D]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#2563EB]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Chapters
       </Link>
@@ -85,7 +85,7 @@ export function ChapterNotesPage() {
                   onClick={() => bookmarkMutation.mutate(note.id)}
                   title={note.is_bookmarked ? 'Remove bookmark' : 'Bookmark note'}
                 >
-                  <Bookmark className={`h-4 w-4 ${note.is_bookmarked ? 'fill-[#15803D] text-[#15803D]' : ''}`} />
+                  <Bookmark className={`h-4 w-4 ${note.is_bookmarked ? 'fill-[#2563EB] text-[#2563EB]' : ''}`} />
                 </Button>
                 {note.allow_download && (
                   <Button

@@ -43,12 +43,12 @@ export function AdminDashboard() {
   }))
 
   const statCards = [
-    { label: 'Subjects', value: stats?.totalSubjects ?? 0, icon: BookOpen, color: 'bg-green-50 text-[#15803D]' },
-    { label: 'Chapters', value: stats?.totalChapters ?? 0, icon: FolderTree, color: 'bg-emerald-50 text-emerald-700' },
+    { label: 'Subjects', value: stats?.totalSubjects ?? 0, icon: BookOpen, color: 'bg-blue-50 text-[#2563EB]' },
+    { label: 'Chapters', value: stats?.totalChapters ?? 0, icon: FolderTree, color: 'bg-blue-50 text-blue-700' },
     { label: 'Total Notes', value: stats?.totalNotes ?? 0, icon: FileText, color: 'bg-teal-50 text-teal-700' },
     { label: 'Students', value: stats?.totalStudents ?? 0, icon: Users, color: 'bg-sky-50 text-sky-700' },
     { label: 'Pending Requests', value: stats?.pendingRequests ?? 0, icon: Clock, color: 'bg-amber-50 text-amber-700' },
-    { label: 'Completed Requests', value: stats?.completedRequests ?? 0, icon: CheckCircle2, color: 'bg-green-50 text-[#16A34A]' },
+    { label: 'Completed Requests', value: stats?.completedRequests ?? 0, icon: CheckCircle2, color: 'bg-blue-50 text-[#2563EB]' },
   ]
 
   return (
@@ -98,8 +98,8 @@ export function AdminDashboard() {
                 <Tooltip
                   contentStyle={{ borderRadius: 10, border: '1px solid #E5E7EB', fontSize: 12 }}
                 />
-                <Bar dataKey="notes" name="Notes" fill="#15803D" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="chapters" name="Chapters" fill="#22C55E" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="notes" name="Notes" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="chapters" name="Chapters" fill="#38BDF8" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -119,10 +119,10 @@ export function AdminDashboard() {
               <Link
                 key={to}
                 to={to}
-                className="flex items-center justify-between rounded-lg border border-[#E5E7EB] p-3 text-sm font-medium text-[#171717] transition-colors hover:border-[#15803D]/40 hover:bg-[#F3F7F4]"
+                className="flex items-center justify-between rounded-lg border border-[#E5E7EB] p-3 text-sm font-medium text-[#171717] transition-colors hover:border-[#2563EB]/40 hover:bg-[#EFF6FF]"
               >
                 <span className="flex items-center gap-3">
-                  <Icon className="h-4 w-4 text-[#15803D]" />
+                  <Icon className="h-4 w-4 text-[#2563EB]" />
                   {label}
                 </span>
                 <ChevronRight className="h-4 w-4 text-[#737373]" />
@@ -137,7 +137,7 @@ export function AdminDashboard() {
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#171717]">Recent Uploads</h2>
-            <Link to="/admin/notes" className="text-xs font-medium text-[#15803D] hover:underline">View all</Link>
+            <Link to="/admin/notes" className="text-xs font-medium text-[#2563EB] hover:underline">View all</Link>
           </div>
           <div className="space-y-2.5">
             {notes.slice(0, 4).map((note) => (
@@ -146,7 +146,7 @@ export function AdminDashboard() {
                   <p className="truncate text-sm font-medium text-[#171717]">{note.title}</p>
                   <p className="truncate text-xs text-[#737373]">{note.subject?.name} • {formatDate(note.created_at)}</p>
                 </div>
-                <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold', note.is_published ? 'bg-green-50 text-[#15803D]' : 'bg-gray-100 text-[#737373]')}>
+                <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold', note.is_published ? 'bg-blue-50 text-[#2563EB]' : 'bg-gray-100 text-[#737373]')}>
                   {note.is_published ? 'Published' : 'Draft'}
                 </span>
               </div>
@@ -157,7 +157,7 @@ export function AdminDashboard() {
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#171717]">Recent Student Requests</h2>
-            <Link to="/admin/requests" className="text-xs font-medium text-[#15803D] hover:underline">View all</Link>
+            <Link to="/admin/requests" className="text-xs font-medium text-[#2563EB] hover:underline">View all</Link>
           </div>
           <div className="space-y-2.5">
             {requests.slice(0, 4).map((req) => {

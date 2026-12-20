@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { App as CapApp } from '@capacitor/app'
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client'
 import type { Profile, UserRole } from '@/types'
 
@@ -58,9 +60,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (active) setIsLoading(false)
     })
 
+    // Handle native Android OAuth deep link callback (app.studyvault.notes://login-callback)
+    let appUrlListener: { remove: () => Promise<void> } | null = null
+    if (Capacitor.isNativePlatform()) {
+      CapApp.addListener('appUrlOpen', async ({ url }) => {
+        if (!supabase || !url.startsWith('app.studyvault.notes://login-callback')) return
+        const hashIndex = url.indexOf('#')
+        const queryIndex = url.indexOf('?')
+        if (hashIndex !== -1) {
+          const params = new URLSearchParams(url.slice(hashIndex + 1))
+          const access_token = params.get('access_token')
+          const refresh_token = params.get('refresh_token')
+          if (access_token && refresh_token) {
+            await supabase.auth.setSession({ access_token, refresh_token })
+            return
+          }
+        }
+        if (queryIndex !== -1) {
+          const end = hashIndex !== -1 ? hashIndex : url.length
+          const params = new URLSearchParams(url.slice(queryIndex + 1, end))
+          const code = params.get('code')
+          if (code) {
+            await supabase.auth.exchangeCodeForSession(code)
+          }
+        }
+      }).then((listener) => {
+        appUrlListener = listener
+      })
+    }
+
     return () => {
       active = false
       subscription.subscription.unsubscribe()
+      if (appUrlListener) {
+        void appUrlListener.remove()
+      }
     }
   }, [])
 
@@ -87,11 +121,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!isSupabaseConfigured || !supabase) {
       return { error: 'Supabase is not configured. Check your .env file.' }
     }
+    const redirectTo = Capacitor.isNativePlatform()
+      ? 'app.studyvault.notes://login-callback'
+      : `${window.location.origin}/student/dashboard`
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/student/dashboard`,
-      },
+      options: { redirectTo },
     })
     if (error) return { error: error.message }
     return {}

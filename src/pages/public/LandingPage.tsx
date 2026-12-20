@@ -55,7 +55,10 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-[#171717]">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur">
+      <header
+        className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/">
             <Logo size="sm" />
@@ -79,16 +82,16 @@ export function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section id="home" className="relative overflow-hidden bg-gradient-to-b from-[#F3F7F4] to-white py-20 sm:py-28">
+      <section id="home" className="relative overflow-hidden bg-gradient-to-b from-[#EFF6FF] to-white py-20 sm:py-28">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-medium text-[#15803D] shadow-soft">
-              <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-[#2563EB] shadow-soft">
+              <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
               Your Complete Study Notes Hub
             </span>
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#171717] sm:text-5xl lg:leading-[1.12]">
               Everything You Need to Study.{' '}
-              <span className="text-[#15803D]">All in One Place.</span>
+              <span className="text-[#2563EB]">All in One Place.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#737373] sm:text-lg">
               Explore organized study notes, access chapter-wise resources and request the materials you need.
@@ -105,13 +108,13 @@ export function LandingPage() {
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-[#737373]">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Free for students
+                <CheckCircle2 className="h-4 w-4 text-[#2563EB]" /> Free for students
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Chapter-wise PDFs
+                <CheckCircle2 className="h-4 w-4 text-[#2563EB]" /> Chapter-wise PDFs
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Fast note requests
+                <CheckCircle2 className="h-4 w-4 text-[#2563EB]" /> Fast note requests
               </span>
             </div>
           </div>
@@ -133,9 +136,9 @@ export function LandingPage() {
             {FEATURES.map(({ icon: Icon, title, desc }) => (
               <div
                 key={title}
-                className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-soft transition-all hover:border-[#15803D]/30 hover:shadow-card"
+                className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-soft transition-all hover:border-[#2563EB]/30 hover:shadow-card"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#F3F7F4] text-[#15803D]">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-semibold text-[#171717]">{title}</h3>
@@ -147,7 +150,7 @@ export function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section id="about" className="border-t border-[#E5E7EB] bg-[#F3F7F4]/60 py-16 sm:py-24">
+      <section id="about" className="border-t border-[#E5E7EB] bg-[#EFF6FF]/60 py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-[#171717]">How StudyVault Works</h2>
@@ -158,7 +161,7 @@ export function LandingPage() {
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {STEPS.map((item) => (
               <div key={item.step} className="rounded-xl border border-[#E5E7EB] bg-white p-6">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#15803D] text-sm font-bold text-white">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white">
                   {item.step}
                 </span>
                 <h3 className="mt-4 text-base font-semibold text-[#171717]">{item.title}</h3>

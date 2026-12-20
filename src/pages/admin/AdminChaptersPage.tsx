@@ -119,7 +119,7 @@ export function AdminChaptersPage() {
         <div className="space-y-2.5">
           {chapters.map((ch) => (
             <Card key={ch.id} className="flex items-center gap-3.5 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F7F4] text-xs font-bold text-[#15803D]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#2563EB]">
                 {String(ch.chapter_number).padStart(2, '0')}
               </div>
               <div className="min-w-0 flex-1">

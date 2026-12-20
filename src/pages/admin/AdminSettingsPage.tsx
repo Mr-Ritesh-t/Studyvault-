@@ -16,7 +16,7 @@ export function AdminSettingsPage() {
       <Card className="p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3F7F4] text-[#15803D]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
               <Database className="h-5 w-5" />
             </div>
             <div>
@@ -41,7 +41,7 @@ export function AdminSettingsPage() {
 
       <Card className="p-6 space-y-3">
         <div className="flex items-center gap-2 text-base font-semibold text-[#171717]">
-          <ShieldCheck className="h-5 w-5 text-[#15803D]" /> Security Checklist
+          <ShieldCheck className="h-5 w-5 text-[#2563EB]" /> Security Checklist
         </div>
         {[
           'Public registration always assigns the student role server-side.',
@@ -50,7 +50,7 @@ export function AdminSettingsPage() {
           'No service_role keys exposed in frontend environment variables.',
         ].map((item) => (
           <div key={item} className="flex items-center gap-2 text-sm text-[#737373]">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2563EB]" />
             {item}
           </div>
         ))}

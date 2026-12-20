@@ -151,7 +151,7 @@ export function AdminUploadPage() {
           <div className="space-y-1">
             <label className="text-xs font-medium text-[#171717]">Select File (PDF / Image) *</label>
             {file ? (
-              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-[#F3F7F4] p-3.5">
+              <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-[#EFF6FF] p-3.5">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-[#171717]">{file.name}</p>
                   <p className="text-xs text-[#737373]">{formatFileSize(file.size)}</p>
@@ -165,8 +165,8 @@ export function AdminUploadPage() {
                 </button>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E5E7EB] bg-[#FAFAFA] px-4 py-8 text-center transition-colors hover:border-[#15803D]/50 hover:bg-[#F3F7F4]/50">
-                <FileUp className="h-8 w-8 text-[#15803D]" />
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E5E7EB] bg-[#FAFAFA] px-4 py-8 text-center transition-colors hover:border-[#2563EB]/50 hover:bg-[#EFF6FF]/50">
+                <FileUp className="h-8 w-8 text-[#2563EB]" />
                 <p className="mt-2 text-sm font-medium text-[#171717]">Click to choose a PDF or image</p>
                 <p className="mt-1 text-xs text-[#737373]">PDF, JPG, PNG, WebP up to 25 MB</p>
                 <input
@@ -185,7 +185,7 @@ export function AdminUploadPage() {
                 type="checkbox"
                 checked={allowDownload}
                 onChange={(e) => setAllowDownload(e.target.checked)}
-                className="h-4 w-4 accent-[#15803D]"
+                className="h-4 w-4 accent-[#2563EB]"
               />
               Allow Download
             </label>
@@ -194,7 +194,7 @@ export function AdminUploadPage() {
                 type="checkbox"
                 checked={isPublished}
                 onChange={(e) => setIsPublished(e.target.checked)}
-                className="h-4 w-4 accent-[#15803D]"
+                className="h-4 w-4 accent-[#2563EB]"
               />
               Publish Note Immediately
             </label>
@@ -204,7 +204,7 @@ export function AdminUploadPage() {
             <div className="space-y-1">
               <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
                 <div
-                  className="h-full bg-[#15803D] transition-all duration-200"
+                  className="h-full bg-[#2563EB] transition-all duration-200"
                   style={{ width: `${progress}%` }}
                 />
               </div>

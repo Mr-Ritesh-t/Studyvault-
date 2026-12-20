@@ -42,7 +42,7 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F3F7F4]/60 px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center bg-[#EFF6FF]/60 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-7 shadow-card sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <Link to="/">
@@ -115,7 +115,7 @@ export function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-[#737373]">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#15803D] hover:underline">
+          <Link to="/login" className="font-semibold text-[#2563EB] hover:underline">
             Sign In
           </Link>
         </p>

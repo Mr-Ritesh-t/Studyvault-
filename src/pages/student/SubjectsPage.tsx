@@ -54,14 +54,14 @@ export function SubjectsPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((subject) => (
             <Link key={subject.id} to={`/student/subjects/${subject.id}`}>
-              <Card className="h-full p-5 transition-all hover:border-[#15803D]/40 hover:shadow-card">
+              <Card className="h-full p-5 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
                 <div className="flex items-start justify-between gap-3">
                   <SubjectIcon name={subject.icon} />
                   <ChevronRight className="h-4 w-4 text-[#737373]" />
                 </div>
                 <h2 className="mt-4 text-base font-semibold text-[#171717]">{subject.name}</h2>
                 <p className="mt-1 line-clamp-2 text-xs text-[#737373]">{subject.description}</p>
-                <div className="mt-4 flex items-center gap-3 text-xs font-medium text-[#15803D]">
+                <div className="mt-4 flex items-center gap-3 text-xs font-medium text-[#2563EB]">
                   <span>{subject.chapter_count ?? 0} Chapters</span>
                   <span className="text-[#E5E7EB]">•</span>
                   <span>{subject.note_count ?? 0} Notes</span>

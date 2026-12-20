@@ -45,7 +45,7 @@ export function StudentLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex flex-col">
+    <div className="min-h-[100dvh] bg-[#FAFAFA] flex flex-col">
       <DemoBanner />
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
@@ -65,8 +65,8 @@ export function StudentLayout() {
                   className={cn(
                     'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                     active
-                      ? 'bg-[#F3F7F4] text-[#15803D]'
-                      : 'text-[#737373] hover:bg-[#F3F7F4]/60 hover:text-[#171717]'
+                      ? 'bg-[#EFF6FF] text-[#2563EB]'
+                      : 'text-[#737373] hover:bg-[#EFF6FF]/60 hover:text-[#171717]'
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -79,8 +79,8 @@ export function StudentLayout() {
               className={cn(
                 'flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                 location.pathname === '/student/notifications'
-                  ? 'bg-[#F3F7F4] text-[#15803D]'
-                  : 'text-[#737373] hover:bg-[#F3F7F4]/60 hover:text-[#171717]'
+                  ? 'bg-[#EFF6FF] text-[#2563EB]'
+                  : 'text-[#737373] hover:bg-[#EFF6FF]/60 hover:text-[#171717]'
               )}
             >
               <span className="flex items-center gap-3">
@@ -88,7 +88,7 @@ export function StudentLayout() {
                 Notifications
               </span>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-[#15803D] px-2 py-0.5 text-[11px] font-semibold text-white">
+                <span className="rounded-full bg-[#2563EB] px-2 py-0.5 text-[11px] font-semibold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -97,7 +97,7 @@ export function StudentLayout() {
 
           <div className="border-t border-[#E5E7EB] p-3">
             <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-xs font-semibold text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-semibold text-white">
                 {getInitials(user?.full_name ?? 'ST')}
               </div>
               <div className="min-w-0 flex-1">
@@ -118,14 +118,17 @@ export function StudentLayout() {
         {/* Main Content */}
         <div className="flex flex-1 flex-col min-w-0">
           {/* Mobile Header */}
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white px-4 lg:hidden">
+          <header
+            className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 pb-3 lg:hidden"
+            style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+          >
             <Link to="/student/dashboard">
               <Logo size="sm" />
             </Link>
             <div className="flex items-center gap-2">
               <Link
                 to="/student/notifications"
-                className="relative rounded-lg p-2 text-[#171717] hover:bg-[#F3F7F4]"
+                className="relative rounded-lg p-2 text-[#171717] hover:bg-[#EFF6FF]"
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
@@ -134,7 +137,7 @@ export function StudentLayout() {
               </Link>
               <Link
                 to="/student/profile"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#15803D] text-xs font-semibold text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2563EB] text-xs font-semibold text-white"
               >
                 {getInitials(user?.full_name ?? 'ST')}
               </Link>
@@ -148,7 +151,10 @@ export function StudentLayout() {
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5E7EB] bg-white py-2 lg:hidden">
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5E7EB] bg-white pt-2 lg:hidden"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      >
         {NAV_ITEMS.filter((i) => i.label !== 'Search').map(({ label, to, icon: Icon }) => {
           const active = location.pathname === to || location.pathname.startsWith(to + '/')
           return (
@@ -157,7 +163,7 @@ export function StudentLayout() {
               to={to}
               className={cn(
                 'flex flex-col items-center gap-1 px-3 py-1 text-[11px] font-medium transition-colors',
-                active ? 'text-[#15803D]' : 'text-[#737373]'
+                active ? 'text-[#2563EB]' : 'text-[#737373]'
               )}
             >
               <Icon className="h-5 w-5" />

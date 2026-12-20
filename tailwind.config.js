@@ -15,32 +15,32 @@ export default {
       colors: {
         border: "#E5E7EB",
         input: "#E5E7EB",
-        ring: "#15803D",
+        ring: "#2563EB",
         background: "#FFFFFF",
         foreground: "#171717",
         primary: {
-          DEFAULT: "#15803D",
-          hover: "#166534",
+          DEFAULT: "#2563EB",
+          hover: "#1D4ED8",
           foreground: "#FFFFFF",
         },
         secondary: {
-          DEFAULT: "#F3F7F4",
-          accent: "#22C55E",
+          DEFAULT: "#EFF6FF",
+          accent: "#38BDF8",
           foreground: "#171717",
         },
         muted: {
-          DEFAULT: "#F3F7F4",
+          DEFAULT: "#EFF6FF",
           foreground: "#737373",
         },
         accent: {
-          DEFAULT: "#F3F7F4",
-          foreground: "#15803D",
+          DEFAULT: "#EFF6FF",
+          foreground: "#2563EB",
         },
         destructive: {
           DEFAULT: "#DC2626",
           foreground: "#FFFFFF",
         },
-        success: "#16A34A",
+        success: "#2563EB",
         warning: "#F59E0B",
         error: "#DC2626",
         card: {

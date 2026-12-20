@@ -101,7 +101,7 @@ export function DoubtConversationPage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <Link
         to="/student/doubts"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#15803D]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#2563EB]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to My Doubts
       </Link>
@@ -109,7 +109,7 @@ export function DoubtConversationPage() {
       <Card className="p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-[#15803D]">
+            <p className="text-xs font-medium text-[#2563EB]">
               {doubt.subject?.name} • {doubt.chapter?.title} • Page {doubt.page_number}
             </p>
             <h1 className="mt-1 text-lg font-bold text-[#171717]">{doubt.question}</h1>
@@ -120,7 +120,7 @@ export function DoubtConversationPage() {
         </div>
 
         {doubt.selected_text && (
-          <div className="rounded-lg border border-emerald-200 bg-[#F3F7F4] p-3 text-xs italic text-[#166534]">
+          <div className="rounded-lg border border-blue-200 bg-[#EFF6FF] p-3 text-xs italic text-[#1D4ED8]">
             <strong>Highlighted text:</strong> “{doubt.selected_text}”
           </div>
         )}
@@ -152,11 +152,11 @@ export function DoubtConversationPage() {
               key={msg.id}
               className={cn(
                 'p-4',
-                isAdmin ? 'border-emerald-200 bg-[#F3F7F4]/70' : 'bg-white'
+                isAdmin ? 'border-blue-200 bg-[#EFF6FF]/70' : 'bg-white'
               )}
             >
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className={cn('text-xs font-semibold', isAdmin ? 'text-[#15803D]' : 'text-[#171717]')}>
+                <span className={cn('text-xs font-semibold', isAdmin ? 'text-[#2563EB]' : 'text-[#171717]')}>
                   {isAdmin ? 'StudyVault Admin' : 'You'}
                 </span>
                 <span className="text-[11px] text-[#737373]">{formatRelativeTime(msg.created_at)}</span>
@@ -165,7 +165,7 @@ export function DoubtConversationPage() {
               {msg.attachment_path && (
                 <button
                   onClick={() => openAttachment(msg.attachment_path!)}
-                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-[#15803D] hover:bg-[#E5EFE8]"
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-[#DBEAFE]"
                 >
                   <Paperclip className="h-3.5 w-3.5" /> {msg.attachment_name ?? 'View Attachment'}
                 </button>

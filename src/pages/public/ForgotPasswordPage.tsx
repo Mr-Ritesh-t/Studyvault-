@@ -31,7 +31,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F3F7F4]/60 px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center bg-[#EFF6FF]/60 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-7 shadow-card sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <Logo size="md" />
@@ -56,7 +56,7 @@ export function ForgotPasswordPage() {
         </form>
 
         <div className="mt-6 text-center">
-          <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#15803D] hover:underline">
+          <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2563EB] hover:underline">
             <ArrowLeft className="h-4 w-4" /> Back to Login
           </Link>
         </div>

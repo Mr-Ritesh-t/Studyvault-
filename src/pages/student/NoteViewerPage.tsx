@@ -134,7 +134,7 @@ export function NoteViewerPage() {
         <div className="flex items-center gap-3 min-w-0">
           <Link
             to={`/student/chapters/${note.chapter_id}`}
-            className="rounded-lg p-1.5 text-[#737373] hover:bg-[#F3F7F4] hover:text-[#15803D]"
+            className="rounded-lg p-1.5 text-[#737373] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
@@ -160,13 +160,13 @@ export function NoteViewerPage() {
             onClick={() => bookmarkMutation.mutate()}
             title="Bookmark"
           >
-            <Bookmark className={`h-4 w-4 ${note.is_bookmarked ? 'fill-[#15803D] text-[#15803D]' : ''}`} />
+            <Bookmark className={`h-4 w-4 ${note.is_bookmarked ? 'fill-[#2563EB] text-[#2563EB]' : ''}`} />
           </Button>
           <Button size="icon" variant="outline" onClick={() => setFullscreen((f) => !f)} title="Fullscreen">
             {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </Button>
           <Button size="sm" variant="outline" onClick={() => setShowDoubtForm((v) => !v)}>
-            <HelpCircle className="h-4 w-4 text-[#15803D]" />
+            <HelpCircle className="h-4 w-4 text-[#2563EB]" />
             <span className="hidden sm:inline">Ask a Doubt</span>
           </Button>
           {note.allow_download && (
@@ -180,7 +180,7 @@ export function NoteViewerPage() {
 
       {/* Ask a Doubt Panel (Manual Admin Answer — No AI) */}
       {showDoubtForm && (
-        <div className="rounded-xl border border-emerald-200 bg-[#F3F7F4] p-4 shadow-soft space-y-3">
+        <div className="rounded-xl border border-blue-200 bg-[#EFF6FF] p-4 shadow-soft space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-[#171717]">Ask a Doubt (Answered by Admin)</h2>
@@ -250,7 +250,7 @@ export function NoteViewerPage() {
       )}
 
       {/* PDF / Document Surface */}
-      <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#F3F7F4]/60 p-4 sm:p-8 min-h-[520px] flex justify-center">
+      <div className="overflow-auto rounded-xl border border-[#E5E7EB] bg-[#EFF6FF]/60 p-4 sm:p-8 min-h-[520px] flex justify-center">
         {signedUrl ? (
           <iframe
             src={signedUrl}
@@ -264,7 +264,7 @@ export function NoteViewerPage() {
             style={{ maxWidth: `${Math.min(780 * (zoom / 100), 1100)}px` }}
           >
             <div className="mb-6 flex items-center justify-between border-b border-[#E5E7EB] pb-4">
-              <span className="rounded-full bg-[#F3F7F4] px-3 py-1 text-xs font-semibold text-[#15803D]">
+              <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#2563EB]">
                 Page 1 of 12 • Preview
               </span>
               <span className="text-xs text-[#737373]">
@@ -274,14 +274,14 @@ export function NoteViewerPage() {
             <h2 className="text-2xl font-bold text-[#171717]">{note.title}</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#737373]">{note.description}</p>
             <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#171717]">
-              <h3 className="text-base font-semibold text-[#15803D]">1. Overview</h3>
+              <h3 className="text-base font-semibold text-[#2563EB]">1. Overview</h3>
               <p>
                 This is a clean reader preview displayed in Demo Mode. Once you connect your Supabase project
-                and upload real PDFs or images into the private <code className="rounded bg-[#F3F7F4] px-1.5 py-0.5 text-xs">study-notes</code> bucket,
+                and upload real PDFs or images into the private <code className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-xs">study-notes</code> bucket,
                 StudyVault renders the authenticated file using a short-lived signed URL (15-minute expiry).
               </p>
-              <div className="rounded-xl border border-emerald-200 bg-[#F3F7F4] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#15803D]">Key Concept Summary</p>
+              <div className="rounded-xl border border-blue-200 bg-[#EFF6FF] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#2563EB]">Key Concept Summary</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#171717]">
                   <li>Private Supabase Storage prevents unauthorized public file sharing.</li>
                   <li>Download restrictions are enforced through the note metadata and viewer controls.</li>

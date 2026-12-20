@@ -14,7 +14,7 @@ export function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-[#15803D]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
           <p className="text-sm text-[#737373]">Loading StudyVault...</p>
         </div>
       </div>

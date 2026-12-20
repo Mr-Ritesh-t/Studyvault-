@@ -67,12 +67,12 @@ export function SearchPage() {
           {matchedNotes.length > 0 && (
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#171717]">
-                <FileText className="h-4 w-4 text-[#15803D]" /> Notes ({matchedNotes.length})
+                <FileText className="h-4 w-4 text-[#2563EB]" /> Notes ({matchedNotes.length})
               </h2>
               <div className="space-y-2.5">
                 {matchedNotes.map((n) => (
                   <Link key={n.id} to={`/student/notes/${n.id}`}>
-                    <Card className="flex items-center gap-3.5 p-3.5 hover:border-[#15803D]/40">
+                    <Card className="flex items-center gap-3.5 p-3.5 hover:border-[#2563EB]/40">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#DC2626]">
                         <FileText className="h-4 w-4" />
                       </div>
@@ -93,13 +93,13 @@ export function SearchPage() {
           {matchedChapters.length > 0 && (
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#171717]">
-                <FolderTree className="h-4 w-4 text-[#15803D]" /> Chapters ({matchedChapters.length})
+                <FolderTree className="h-4 w-4 text-[#2563EB]" /> Chapters ({matchedChapters.length})
               </h2>
               <div className="space-y-2.5">
                 {matchedChapters.map((c) => (
                   <Link key={c.id} to={`/student/chapters/${c.id}`}>
-                    <Card className="flex items-center gap-3.5 p-3.5 hover:border-[#15803D]/40">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F7F4] text-xs font-bold text-[#15803D]">
+                    <Card className="flex items-center gap-3.5 p-3.5 hover:border-[#2563EB]/40">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#2563EB]">
                         {String(c.chapter_number).padStart(2, '0')}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -117,12 +117,12 @@ export function SearchPage() {
           {matchedSubjects.length > 0 && (
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#171717]">
-                <BookOpen className="h-4 w-4 text-[#15803D]" /> Subjects ({matchedSubjects.length})
+                <BookOpen className="h-4 w-4 text-[#2563EB]" /> Subjects ({matchedSubjects.length})
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {matchedSubjects.map((s) => (
                   <Link key={s.id} to={`/student/subjects/${s.id}`}>
-                    <Card className="flex items-center gap-3 p-3.5 hover:border-[#15803D]/40">
+                    <Card className="flex items-center gap-3 p-3.5 hover:border-[#2563EB]/40">
                       <SubjectIcon name={s.icon} size="sm" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-[#171717]">{s.name}</p>

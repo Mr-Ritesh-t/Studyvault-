@@ -46,7 +46,7 @@ export async function createPdfAnnotation(payload: {
   const sb = requireSupabase()
   const { data, error } = await sb
     .from('pdf_annotations')
-    .insert({ ...payload, color: payload.color ?? '#22C55E' })
+    .insert({ ...payload, color: payload.color ?? '#38BDF8' })
     .select()
     .single()
   if (error) throw error

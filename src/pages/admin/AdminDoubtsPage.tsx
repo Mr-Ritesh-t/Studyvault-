@@ -123,7 +123,7 @@ export function AdminDoubtsPage() {
               onClick={() => setStatusFilter(f.value)}
               className={cn(
                 'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
-                statusFilter === f.value ? 'bg-[#15803D] text-white' : 'text-[#737373] hover:bg-[#F3F7F4]'
+                statusFilter === f.value ? 'bg-[#2563EB] text-white' : 'text-[#737373] hover:bg-[#EFF6FF]'
               )}
             >
               {f.label}
@@ -160,7 +160,7 @@ export function AdminDoubtsPage() {
                   onClick={() => setSelectedDoubt(d)}
                   className={cn(
                     'cursor-pointer p-4 transition-all',
-                    isSelected ? 'border-[#15803D] ring-1 ring-[#15803D]/30 bg-[#F3F7F4]/40' : 'hover:border-[#15803D]/40'
+                    isSelected ? 'border-[#2563EB] ring-1 ring-[#2563EB]/30 bg-[#EFF6FF]/40' : 'hover:border-[#2563EB]/40'
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -172,7 +172,7 @@ export function AdminDoubtsPage() {
                   <p className="mt-1.5 text-xs text-[#737373]">
                     {d.student?.full_name ?? 'Student'} • Page {d.page_number} • {formatDate(d.created_at)}
                   </p>
-                  <p className="truncate text-[11px] text-[#15803D]">{d.note?.title}</p>
+                  <p className="truncate text-[11px] text-[#2563EB]">{d.note?.title}</p>
                 </Card>
               )
             })
@@ -193,7 +193,7 @@ export function AdminDoubtsPage() {
               <div className="border-b border-[#E5E7EB] pb-4 space-y-2">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs font-medium text-[#15803D]">
+                    <p className="text-xs font-medium text-[#2563EB]">
                       {selectedDoubt.note?.title} • Page {selectedDoubt.page_number}
                     </p>
                     <h2 className="mt-0.5 text-base font-bold text-[#171717]">{selectedDoubt.question}</h2>
@@ -209,7 +209,7 @@ export function AdminDoubtsPage() {
                 </div>
 
                 {selectedDoubt.selected_text && (
-                  <div className="rounded-lg bg-[#F3F7F4] p-2.5 text-xs italic text-[#166534]">
+                  <div className="rounded-lg bg-[#EFF6FF] p-2.5 text-xs italic text-[#1D4ED8]">
                     “{selectedDoubt.selected_text}”
                   </div>
                 )}
@@ -247,12 +247,12 @@ export function AdminDoubtsPage() {
                     className={cn(
                       'rounded-xl border p-3',
                       m.sender_role === 'admin'
-                        ? 'border-emerald-200 bg-[#F3F7F4]'
+                        ? 'border-blue-200 bg-[#EFF6FF]'
                         : 'border-[#E5E7EB] bg-white'
                     )}
                   >
                     <div className="mb-1 flex items-center justify-between text-[11px]">
-                      <span className={cn('font-semibold', m.sender_role === 'admin' ? 'text-[#15803D]' : 'text-[#171717]')}>
+                      <span className={cn('font-semibold', m.sender_role === 'admin' ? 'text-[#2563EB]' : 'text-[#171717]')}>
                         {m.sender_role === 'admin' ? 'Admin (You)' : selectedDoubt.student?.full_name ?? 'Student'}
                       </span>
                       <span className="text-[#737373]">{formatRelativeTime(m.created_at)}</span>
@@ -261,7 +261,7 @@ export function AdminDoubtsPage() {
                     {m.attachment_path && (
                       <button
                         onClick={() => openAttachment(m.attachment_path!)}
-                        className="mt-2 inline-flex items-center gap-1 rounded border border-emerald-200 bg-white px-2 py-1 text-xs font-medium text-[#15803D]"
+                        className="mt-2 inline-flex items-center gap-1 rounded border border-blue-200 bg-white px-2 py-1 text-xs font-medium text-[#2563EB]"
                       >
                         <Paperclip className="h-3 w-3" /> {m.attachment_name ?? 'Attachment'}
                       </button>
@@ -285,8 +285,8 @@ export function AdminDoubtsPage() {
                   placeholder="Write your manual explanation for the student..."
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#F3F7F4]">
-                    <Paperclip className="h-3.5 w-3.5 text-[#15803D]" />
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#EFF6FF]">
+                    <Paperclip className="h-3.5 w-3.5 text-[#2563EB]" />
                     {attachment ? attachment.name : 'Attach image/PDF'}
                     <input
                       type="file"

@@ -46,8 +46,8 @@ export function MyDoubtsPage() {
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
               statusFilter === f.value
-                ? 'bg-[#15803D] text-white'
-                : 'text-[#737373] hover:bg-[#F3F7F4] hover:text-[#171717]'
+                ? 'bg-[#2563EB] text-white'
+                : 'text-[#737373] hover:bg-[#EFF6FF] hover:text-[#171717]'
             )}
           >
             {f.label}
@@ -71,8 +71,8 @@ export function MyDoubtsPage() {
             const meta = DOUBT_STATUS_META[doubt.status]
             return (
               <Link key={doubt.id} to={`/student/doubts/${doubt.id}`}>
-                <Card className="flex items-start gap-4 p-4 transition-all hover:border-[#15803D]/40 hover:shadow-card">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F7F4] text-[#15803D]">
+                <Card className="flex items-start gap-4 p-4 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                     <MessageSquare className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export function MyDoubtsPage() {
                       {doubt.note?.title ?? 'PDF Note'} • Page {doubt.page_number} • {doubt.subject?.name} • {formatDate(doubt.created_at)}
                     </p>
                     {doubt.selected_text && (
-                      <p className="mt-2 truncate rounded-md bg-[#F3F7F4] px-2.5 py-1 text-xs italic text-[#166534]">
+                      <p className="mt-2 truncate rounded-md bg-[#EFF6FF] px-2.5 py-1 text-xs italic text-[#1D4ED8]">
                         “{doubt.selected_text}”
                       </p>
                     )}

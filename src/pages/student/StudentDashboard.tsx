@@ -81,13 +81,13 @@ export function StudentDashboard() {
       {/* Quick Access Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: 'All Subjects', count: subjects.length, to: '/student/subjects', icon: BookOpen, color: 'text-[#15803D] bg-green-50' },
+          { label: 'All Subjects', count: subjects.length, to: '/student/subjects', icon: BookOpen, color: 'text-[#2563EB] bg-blue-50' },
           { label: 'My Bookmarks', count: bookmarks.length, to: '/student/bookmarks', icon: Bookmark, color: 'text-amber-600 bg-amber-50' },
           { label: 'My Requests', count: requests.length, to: '/student/requests', icon: Clock, color: 'text-blue-600 bg-blue-50' },
-          { label: 'Recently Added', count: notes.length, to: '/student/search', icon: Sparkles, color: 'text-emerald-600 bg-emerald-50' },
+          { label: 'Recently Added', count: notes.length, to: '/student/search', icon: Sparkles, color: 'text-blue-600 bg-blue-50' },
         ].map(({ label, count, to, icon: Icon, color }) => (
           <Link key={label} to={to}>
-            <Card className="p-4 transition-all hover:border-[#15803D]/30 hover:shadow-card">
+            <Card className="p-4 transition-all hover:border-[#2563EB]/30 hover:shadow-card">
               <div className={`mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg ${color}`}>
                 <Icon className="h-4 w-4" />
               </div>
@@ -102,7 +102,7 @@ export function StudentDashboard() {
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-[#171717]">Your Subjects</h2>
-          <Link to="/student/subjects" className="text-sm font-medium text-[#15803D] hover:underline">
+          <Link to="/student/subjects" className="text-sm font-medium text-[#2563EB] hover:underline">
             See All
           </Link>
         </div>
@@ -114,7 +114,7 @@ export function StudentDashboard() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {subjects.slice(0, 6).map((subject) => (
               <Link key={subject.id} to={`/student/subjects/${subject.id}`}>
-                <Card className="flex items-center gap-3.5 p-4 transition-all hover:border-[#15803D]/40 hover:shadow-card">
+                <Card className="flex items-center gap-3.5 p-4 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
                   <SubjectIcon name={subject.icon} />
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-semibold text-[#171717]">{subject.name}</h3>
@@ -134,7 +134,7 @@ export function StudentDashboard() {
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-[#171717]">Recently Added Notes</h2>
-          <Link to="/student/search" className="text-sm font-medium text-[#15803D] hover:underline">
+          <Link to="/student/search" className="text-sm font-medium text-[#2563EB] hover:underline">
             Browse All
           </Link>
         </div>
@@ -146,7 +146,7 @@ export function StudentDashboard() {
           <div className="grid gap-3 md:grid-cols-2">
             {notes.slice(0, 4).map((note) => (
               <Link key={note.id} to={`/student/notes/${note.id}`}>
-                <Card className="flex items-start gap-3.5 p-4 transition-all hover:border-[#15803D]/40 hover:shadow-card">
+                <Card className="flex items-start gap-3.5 p-4 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#DC2626]">
                     <FileText className="h-5 w-5" />
                   </div>

@@ -28,13 +28,13 @@ const ICON_MAP = {
 }
 
 const COLOR_MAP: Record<string, string> = {
-  Cpu: 'bg-green-50 text-[#15803D]',
-  Code2: 'bg-emerald-50 text-emerald-700',
+  Cpu: 'bg-blue-50 text-[#2563EB]',
+  Code2: 'bg-blue-50 text-blue-700',
   Database: 'bg-teal-50 text-teal-700',
   Network: 'bg-sky-50 text-sky-700',
   Layers: 'bg-amber-50 text-amber-700',
   Coffee: 'bg-orange-50 text-orange-700',
-  BookOpen: 'bg-[#F3F7F4] text-[#15803D]',
+  BookOpen: 'bg-[#EFF6FF] text-[#2563EB]',
   FileCode2: 'bg-indigo-50 text-indigo-700',
   Globe: 'bg-cyan-50 text-cyan-700',
   Shield: 'bg-slate-100 text-slate-700',
@@ -51,7 +51,7 @@ interface SubjectIconProps {
 
 export function SubjectIcon({ name = 'BookOpen', size = 'md', className }: SubjectIconProps) {
   const Icon = ICON_MAP[name as keyof typeof ICON_MAP] ?? BookOpen
-  const color = COLOR_MAP[name] ?? 'bg-[#F3F7F4] text-[#15803D]'
+  const color = COLOR_MAP[name] ?? 'bg-[#EFF6FF] text-[#2563EB]'
   const box = size === 'sm' ? 'h-9 w-9' : size === 'lg' ? 'h-14 w-14' : 'h-11 w-11'
   const icon = size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-7 w-7' : 'h-5 w-5'
 

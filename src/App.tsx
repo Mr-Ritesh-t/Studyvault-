@@ -51,7 +51,7 @@ const queryClient = new QueryClient({
 function PageLoader() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 className="h-7 w-7 animate-spin text-[#15803D]" />
+      <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" />
     </div>
   )
 }

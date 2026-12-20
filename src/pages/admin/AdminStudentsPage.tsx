@@ -48,7 +48,7 @@ export function AdminStudentsPage() {
       <div className="space-y-3">
         {filtered.map((s) => (
           <Card key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-xs font-bold text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-bold text-white">
               {getInitials(s.full_name)}
             </div>
             <div className="min-w-0 flex-1">

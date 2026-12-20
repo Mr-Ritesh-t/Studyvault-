@@ -98,7 +98,7 @@ export function AdminSubjectsPage() {
               type="checkbox"
               checked={isPublished}
               onChange={(e) => setIsPublished(e.target.checked)}
-              className="h-4 w-4 accent-[#15803D]"
+              className="h-4 w-4 accent-[#2563EB]"
             />
             Published (visible to students)
           </label>
