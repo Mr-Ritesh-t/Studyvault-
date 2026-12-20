@@ -7,10 +7,15 @@ import {
   Clock,
   FileText,
   FolderTree,
+  Megaphone,
   MessageSquare,
+  Share2,
   Upload,
   Users,
 } from 'lucide-react'
+import { Share } from '@capacitor/share'
+import { Capacitor } from '@capacitor/core'
+import { toast } from 'sonner'
 import {
   fetchAdminStats,
   fetchNoteRequests,
@@ -81,8 +86,8 @@ export function AdminDashboard() {
         {/* Particle Glass-Tube Subject Chart */}
         <Card className="p-5 lg:col-span-3">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#171717]">Content Overview by Subject</h2>
-            <span className="text-[11px] font-medium text-[#2563EB]">Notes + Chapters</span>
+            <h2 className="text-base font-semibold text-[#171717]">Notes per Subject</h2>
+            <span className="text-[11px] font-medium text-[#2563EB]">Total files</span>
           </div>
           <ParticleSubjectChart data={chartData} />
         </Card>
@@ -91,10 +96,33 @@ export function AdminDashboard() {
         <Card className="p-5 lg:col-span-2">
           <h2 className="mb-4 text-base font-semibold text-[#171717]">Quick Actions</h2>
           <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={async () => {
+                const url = 'https://studyvault-gray.vercel.app'
+                try {
+                  if (Capacitor.isNativePlatform()) {
+                    await Share.share({ title: 'StudyVault', text: 'Download & use StudyVault for study notes!', url })
+                  } else if (navigator.share) {
+                    await navigator.share({ title: 'StudyVault', text: 'Download & use StudyVault for study notes!', url })
+                  } else {
+                    await navigator.clipboard.writeText(url)
+                    toast.success('App link copied!')
+                  }
+                } catch {
+                  // cancelled
+                }
+              }}
+              className="flex w-full items-center justify-between rounded-lg border border-[#E5E7EB] p-3 text-sm font-medium text-[#171717] transition-colors hover:border-[#2563EB]/40 hover:bg-[#EFF6FF]"
+            >
+              <span className="flex items-center gap-3">
+                <Share2 className="h-4 w-4 text-[#2563EB]" />
+                Share App
+              </span>
+              <ChevronRight className="h-4 w-4 text-[#737373]" />
+            </button>
             {[
-              { label: 'Manage Subjects', to: '/admin/subjects', icon: BookOpen },
-              { label: 'Manage Chapters', to: '/admin/chapters', icon: FolderTree },
-              { label: 'Upload Note', to: '/admin/upload', icon: Upload },
+              { label: 'Make Announcement', to: '/admin/settings', icon: Megaphone },
               { label: 'View Requests', to: '/admin/requests', icon: MessageSquare },
               { label: 'Manage Students', to: '/admin/students', icon: Users },
             ].map(({ label, to, icon: Icon }) => (

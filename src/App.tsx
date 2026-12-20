@@ -31,6 +31,7 @@ const DoubtConversationPage = lazy(() => import('@/pages/student/DoubtConversati
 // Admin (code-split so students never download admin/chart bundles)
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
 const AdminSubjectsPage = lazy(() => import('@/pages/admin/AdminSubjectsPage').then((m) => ({ default: m.AdminSubjectsPage })))
+const AdminAllSubjectsPage = lazy(() => import('@/pages/admin/AdminAllSubjectsPage').then((m) => ({ default: m.AdminAllSubjectsPage })))
 const AdminChaptersPage = lazy(() => import('@/pages/admin/AdminChaptersPage').then((m) => ({ default: m.AdminChaptersPage })))
 const AdminNotesPage = lazy(() => import('@/pages/admin/AdminNotesPage').then((m) => ({ default: m.AdminNotesPage })))
 const AdminUploadPage = lazy(() => import('@/pages/admin/AdminUploadPage').then((m) => ({ default: m.AdminUploadPage })))
@@ -94,6 +95,7 @@ export default function App() {
                   <Route index element={<Navigate to="dashboard" replace />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
                   <Route path="subjects" element={<AdminSubjectsPage />} />
+                  <Route path="all-subjects" element={<AdminAllSubjectsPage />} />
                   <Route path="subjects/:subjectId" element={<SubjectDetailPage />} />
                   <Route path="chapters" element={<AdminChaptersPage />} />
                   <Route path="chapters/:chapterId" element={<ChapterNotesPage />} />

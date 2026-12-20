@@ -113,14 +113,13 @@ export function StudentDashboard() {
       )}
 
       {/* Quick Access Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
-          { label: 'All Subjects', count: subjects.length, to: '/student/subjects', icon: BookOpen, color: 'text-[#2563EB] bg-blue-50' },
-          { label: 'My Bookmarks', count: bookmarks.length, to: '/student/bookmarks', icon: Bookmark, color: 'text-amber-600 bg-amber-50' },
-          { label: 'My Requests', count: requests.length, to: '/student/requests', icon: Clock, color: 'text-blue-600 bg-blue-50' },
-          { label: 'Recently Added', count: notes.length, to: '/student/search', icon: Sparkles, color: 'text-blue-600 bg-blue-50' },
-        ].map(({ label, count, to, icon: Icon, color }) => (
-          <Link key={label} to={to}>
+          { label: 'All Subjects', count: subjects.length, to: '/student/subjects', icon: BookOpen, color: 'text-[#2563EB] bg-blue-50', span: '' },
+          { label: 'My Bookmarks', count: bookmarks.length, to: '/student/bookmarks', icon: Bookmark, color: 'text-amber-600 bg-amber-50', span: '' },
+          { label: 'My Requests', count: requests.length, to: '/student/requests', icon: Clock, color: 'text-blue-600 bg-blue-50', span: 'col-span-2 sm:col-span-1' },
+        ].map(({ label, count, to, icon: Icon, color, span }) => (
+          <Link key={label} to={to} className={span}>
             <Card className="p-4 transition-all hover:border-[#2563EB]/30 hover:shadow-card">
               <div className={`mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg ${color}`}>
                 <Icon className="h-4 w-4" />
@@ -131,38 +130,6 @@ export function StudentDashboard() {
           </Link>
         ))}
       </div>
-
-      {/* Subjects Section */}
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[#171717]">Your Subjects</h2>
-          <Link to="/student/subjects" className="text-sm font-medium text-[#2563EB] hover:underline">
-            See All
-          </Link>
-        </div>
-        {loadingSubjects ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {subjects.slice(0, 6).map((subject) => (
-              <Link key={subject.id} to={`/student/subjects/${subject.id}`}>
-                <Card className="flex items-center gap-3.5 p-4 transition-all hover:border-[#2563EB]/40 hover:shadow-card">
-                  <SubjectIcon name={subject.icon} />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-semibold text-[#171717]">{subject.name}</h3>
-                    <p className="mt-0.5 text-xs text-[#737373]">
-                      {subject.chapter_count ?? 0} Chapters • {subject.note_count ?? 0} Notes
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[#737373]" />
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
 
       {/* Recently Added Notes */}
       <section>

@@ -134,9 +134,9 @@ export function AdminLayout() {
       <AnimatedBottomNav
         items={[
           { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
-          { label: 'Subjects', to: '/admin/subjects', icon: BookOpen },
-          { label: 'Upload', to: '/admin/upload', icon: Upload },
+          { label: 'All Subjects', to: '/admin/all-subjects', icon: BookOpen },
           { label: 'Doubts', to: '/admin/doubts', icon: HelpCircle },
+          { label: 'Requests', to: '/admin/requests', icon: MessageSquare },
           { label: 'Students', to: '/admin/students', icon: Users },
         ]}
       />

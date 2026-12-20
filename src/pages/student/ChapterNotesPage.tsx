@@ -1,9 +1,9 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Bookmark, Download, FileText, Eye } from 'lucide-react'
+import { ArrowLeft, Bookmark, Download, FileText, Eye, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchChapters, fetchNotes, toggleBookmark } from '@/services/studyVaultService'
+import { deleteNote, fetchChapters, fetchNotes, toggleBookmark } from '@/services/studyVaultService'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -16,18 +16,30 @@ export function ChapterNotesPage() {
   const basePath = pathname.startsWith('/admin/view-notes') ? '/admin/view-notes' : pathname.startsWith('/admin') ? '/admin' : '/student'
   const subjectsPath = basePath === '/admin/view-notes' ? '/admin/view-notes' : basePath === '/admin' ? '/admin/chapters' : '/student/subjects'
   const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
   const queryClient = useQueryClient()
 
   const { data: allChapters = [] } = useQuery({
     queryKey: ['chapters', 'all'],
-    queryFn: () => fetchChapters(undefined, true),
+    queryFn: () => fetchChapters(undefined, !isAdmin),
   })
   const chapter = allChapters.find((c) => c.id === chapterId)
 
   const { data: notes = [], isLoading } = useQuery({
     queryKey: ['notes', 'chapter', chapterId, user?.id],
-    queryFn: () => fetchNotes({ chapterId, onlyPublished: true, userId: user?.id }),
+    queryFn: () => fetchNotes({ chapterId, onlyPublished: !isAdmin, userId: user?.id }),
     enabled: Boolean(chapterId && user?.id),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: ({ id, path }: { id: string; path: string }) => deleteNote(id, path),
+    onSuccess: () => {
+      toast.success('Note removed')
+      queryClient.invalidateQueries({ queryKey: ['notes'] })
+      queryClient.invalidateQueries({ queryKey: ['chapters'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
+    },
+    onError: (e: Error) => toast.error(e.message),
   })
 
   const bookmarkMutation = useMutation({
@@ -48,12 +60,21 @@ export function ChapterNotesPage() {
         <ArrowLeft className="h-4 w-4" /> Back to Chapters
       </Link>
 
-      <div>
-        <h1 className="text-2xl font-bold text-[#171717]">
-          {chapter ? chapter.title : 'Chapter Notes'}
-        </h1>
-        {chapter?.description && (
-          <p className="mt-1 text-sm text-[#737373]">{chapter.description}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#171717]">
+            {chapter ? chapter.title : 'Chapter Notes'}
+          </h1>
+          {chapter?.description && (
+            <p className="mt-1 text-sm text-[#737373]">{chapter.description}</p>
+          )}
+        </div>
+        {isAdmin && (
+          <Button size="sm" asChild>
+            <Link to="/admin/upload">
+              <Plus className="h-4 w-4" /> Add Note
+            </Link>
+          </Button>
         )}
       </div>
 
@@ -107,6 +128,20 @@ export function ChapterNotesPage() {
                     <Eye className="h-4 w-4" /> Read
                   </Link>
                 </Button>
+                {isAdmin && (
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    title="Delete note"
+                    onClick={() => {
+                      if (confirm(`Delete "${note.title}"?`)) {
+                        deleteMutation.mutate({ id: note.id, path: note.file_path })
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-[#DC2626]" />
+                  </Button>
+                )}
               </div>
             </Card>
           ))}

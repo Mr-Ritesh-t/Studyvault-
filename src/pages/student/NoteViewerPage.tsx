@@ -208,13 +208,6 @@ export function NoteViewerPage() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Button size="icon" variant="outline" onClick={() => setZoom((z) => Math.max(60, z - 15))} title="Zoom out">
-            <ZoomOut className="h-4 w-4" />
-          </Button>
-          <span className="w-12 text-center text-xs font-medium text-[#171717]">{zoom}%</span>
-          <Button size="icon" variant="outline" onClick={() => setZoom((z) => Math.min(180, z + 15))} title="Zoom in">
-            <ZoomIn className="h-4 w-4" />
-          </Button>
           <Button
             size="icon"
             variant={note.is_bookmarked ? 'secondary' : 'outline'}
