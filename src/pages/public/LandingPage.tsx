@@ -11,7 +11,6 @@ import {
 } from 'lucide-react'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
-import { SubjectIcon } from '@/components/shared/SubjectIcon'
 
 const FEATURES = [
   {
@@ -80,8 +79,8 @@ export function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section id="home" className="relative overflow-hidden bg-gradient-to-b from-[#F3F7F4] to-white py-16 sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+      <section id="home" className="relative overflow-hidden bg-gradient-to-b from-[#F3F7F4] to-white py-20 sm:py-28">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-medium text-[#15803D] shadow-soft">
               <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
@@ -91,10 +90,10 @@ export function LandingPage() {
               Everything You Need to Study.{' '}
               <span className="text-[#15803D]">All in One Place.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#737373] sm:text-lg">
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#737373] sm:text-lg">
               Explore organized study notes, access chapter-wise resources and request the materials you need.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button size="lg" asChild>
                 <Link to="/register">
                   Get Started <ArrowRight className="h-4 w-4" />
@@ -104,7 +103,7 @@ export function LandingPage() {
                 <Link to="/login">Explore Notes</Link>
               </Button>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-5 text-xs font-medium text-[#737373]">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-[#737373]">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Free for students
               </span>
@@ -114,50 +113,6 @@ export function LandingPage() {
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Fast note requests
               </span>
-            </div>
-          </div>
-
-          {/* Student Dashboard Visual Preview */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <div className="mb-4 flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-              <div>
-                <p className="text-sm font-bold text-[#171717]">Hi, Ritesh</p>
-                <p className="text-xs text-[#737373]">Keep learning, keep growing!</p>
-              </div>
-              <span className="rounded-full bg-[#F3F7F4] px-2.5 py-1 text-[11px] font-semibold text-[#15803D]">
-                Student Portal
-              </span>
-            </div>
-            <div className="mb-4 grid grid-cols-3 gap-2.5">
-              {[
-                { label: 'Subjects', value: '6' },
-                { label: 'Bookmarks', value: '12' },
-                { label: 'Requests', value: '2' },
-              ].map((s) => (
-                <div key={s.label} className="rounded-xl bg-[#F3F7F4] p-3 text-center">
-                  <p className="text-lg font-bold text-[#15803D]">{s.value}</p>
-                  <p className="text-[11px] font-medium text-[#737373]">{s.label}</p>
-                </div>
-              ))}
-            </div>
-            <div className="space-y-2.5">
-              {[
-                { name: 'Operating Systems', meta: '5 Chapters • 4 Notes', icon: 'Cpu' },
-                { name: 'Database Management Systems', meta: '2 Chapters • 1 Note', icon: 'Database' },
-                { name: 'Java Programming', meta: '1 Chapter • 1 Note', icon: 'Coffee' },
-              ].map((sub) => (
-                <div
-                  key={sub.name}
-                  className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3"
-                >
-                  <SubjectIcon name={sub.icon} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#171717]">{sub.name}</p>
-                    <p className="text-xs text-[#737373]">{sub.meta}</p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-[#737373]" />
-                </div>
-              ))}
             </div>
           </div>
         </div>
