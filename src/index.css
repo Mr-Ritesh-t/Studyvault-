@@ -37,3 +37,51 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+
+.dark {
+  color-scheme: dark;
+  background-color: #0b1220;
+  color: #e5e7eb;
+}
+
+.dark [class*="bg-[#FAFAFA]"] {
+  background-color: #0b1220;
+}
+
+.dark [class*="bg-white"] {
+  background-color: #111827;
+}
+
+.dark [class*="bg-[#EFF6FF]"],
+.dark [class*="bg-[#DBEAFE]"],
+.dark [class*="bg-blue-50"] {
+  background-color: #1e293b;
+}
+
+.dark [class*="bg-red-50"] {
+  background-color: #3f1d24;
+}
+
+.dark [class*="text-[#171717]"],
+.dark [class*="text-[#0F172A]"] {
+  color: #e5e7eb;
+}
+
+.dark [class*="text-[#737373]"] {
+  color: #a1a1aa;
+}
+
+.dark [class*="text-[#1D4ED8]"] {
+  color: #93c5fd;
+}
+
+.dark [class*="text-[#DC2626]"] {
+  color: #f87171;
+}
+
+.dark .border-border,
+.dark [class*="border-[#E5E7EB]"],
+.dark [class*="border-[#DBEAFE]"],
+.dark [class*="border-blue-200"] {
+  border-color: #334155;
+}

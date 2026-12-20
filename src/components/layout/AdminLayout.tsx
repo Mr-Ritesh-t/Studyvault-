@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -12,6 +13,7 @@ import {
   Upload,
   Users,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Logo } from '@/components/shared/Logo'
 import { DemoBanner } from '@/components/shared/DemoBanner'
 import { AnimatedBottomNav } from '@/components/shared/AnimatedBottomNav'
@@ -34,10 +36,36 @@ const ADMIN_NAV = [
   { label: 'Settings', to: '/admin/settings', icon: Settings },
 ]
 
+const ADMIN_MOBILE_NAV = ADMIN_NAV.filter(
+  ({ to }) => !['/admin/view-notes', '/admin/upload', '/admin/requests', '/admin/doubts', '/admin/students'].includes(to)
+)
+
 export function AdminLayout() {
   const { user, signOut } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('studyvault-admin-theme') === 'dark'
+    } catch {
+      return false
+    }
+  })
+
+  useLayoutEffect(() => {
+    document.body.classList.toggle('dark', darkMode)
+    return () => document.body.classList.remove('dark')
+  }, [darkMode])
+
+  const toggleTheme = () => {
+    const nextDarkMode = !darkMode
+    try {
+      localStorage.setItem('studyvault-admin-theme', nextDarkMode ? 'dark' : 'light')
+    } catch {
+      toast.error('Theme changed, but your preference could not be saved.')
+    }
+    setDarkMode(nextDarkMode)
+  }
 
   const handleLogout = async () => {
     await signOut()
@@ -121,7 +149,12 @@ export function AdminLayout() {
               >
                 <LogOut className="h-4 w-4" />
               </button>
-              <MobileSlideMenu items={ADMIN_NAV} subtitle="Administrator" />
+              <MobileSlideMenu
+                items={ADMIN_MOBILE_NAV}
+                subtitle="Administrator"
+                theme={darkMode ? 'dark' : 'light'}
+                onToggleTheme={toggleTheme}
+              />
             </div>
           </header>
 

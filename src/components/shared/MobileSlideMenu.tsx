@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronRight, LogOut, type LucideIcon } from 'lucide-react'
+import { ChevronRight, LogOut, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { cn, getInitials } from '@/utils'
 import { useAuth } from '@/contexts/AuthContext'
 
@@ -13,13 +13,15 @@ export interface SlideMenuItem {
 interface MobileSlideMenuProps {
   items: SlideMenuItem[]
   subtitle?: string
+  theme?: 'light' | 'dark'
+  onToggleTheme?: () => void
 }
 
 /**
  * Apple-style frosted-glass mobile slide menu triggered by a minimal animated
  * two-line menu button in the mobile header.
  */
-export function MobileSlideMenu({ items, subtitle }: MobileSlideMenuProps) {
+export function MobileSlideMenu({ items, subtitle, theme, onToggleTheme }: MobileSlideMenuProps) {
   const [open, setOpen] = useState(false)
   const { user, signOut } = useAuth()
   const location = useLocation()
@@ -117,6 +119,25 @@ export function MobileSlideMenu({ items, subtitle }: MobileSlideMenuProps) {
               )
             })}
           </nav>
+
+          {onToggleTheme && (
+            <div className="px-3 pt-3">
+              <button
+                type="button"
+                aria-label={theme === 'dark' ? 'Switch to day mode' : 'Switch to night mode'}
+                aria-pressed={theme === 'dark'}
+                onClick={onToggleTheme}
+                className="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-[#171717] transition-colors hover:bg-[#EFF6FF]/60"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-amber-500" />
+                ) : (
+                  <Moon className="h-4 w-4 text-[#737373]" />
+                )}
+                {theme === 'dark' ? 'Day mode' : 'Night mode'}
+              </button>
+            </div>
+          )}
 
           {/* Logout */}
           <div className="border-t border-[#E5E7EB] px-3 pt-3 mt-2">
