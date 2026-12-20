@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -10,8 +11,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 export function RegisterPage() {
-  const { signUp, signInWithGoogle } = useAuth()
+  const { user, signUp, signInWithGoogle } = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (user) {
+      navigate(user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard', { replace: true })
+    }
+  }, [user, navigate])
 
   const handleGoogleLogin = async () => {
     const res = await signInWithGoogle()
