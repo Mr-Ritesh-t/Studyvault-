@@ -1,0 +1,10 @@
+{
+  "name": "StudyVault — Your Complete Study Notes Hub",
+  "short_name": "StudyVault",
+  "description": "Explore organized study notes, access chapter-wise resources, ask doubts, and request the materials you need.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#15803D",
+  "orientation": "portrait-primary"
+}

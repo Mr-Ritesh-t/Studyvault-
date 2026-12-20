@@ -1,0 +1,143 @@
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Bell,
+  BookOpen,
+  FileText,
+  FolderTree,
+  HelpCircle,
+  LayoutDashboard,
+  LogOut,
+  MessageSquare,
+  Settings,
+  Upload,
+  Users,
+} from 'lucide-react'
+import { Logo } from '@/components/shared/Logo'
+import { DemoBanner } from '@/components/shared/DemoBanner'
+import { useAuth } from '@/contexts/AuthContext'
+import { cn, getInitials } from '@/utils'
+
+const ADMIN_NAV = [
+  { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
+  { label: 'Subjects', to: '/admin/subjects', icon: BookOpen },
+  { label: 'Chapters', to: '/admin/chapters', icon: FolderTree },
+  { label: 'Notes', to: '/admin/notes', icon: FileText },
+  { label: 'Upload Note', to: '/admin/upload', icon: Upload },
+  { label: 'Requests', to: '/admin/requests', icon: MessageSquare },
+  { label: 'Doubts', to: '/admin/doubts', icon: HelpCircle },
+  { label: 'Students', to: '/admin/students', icon: Users },
+  { label: 'Notifications', to: '/admin/notifications', icon: Bell },
+  { label: 'Settings', to: '/admin/settings', icon: Settings },
+]
+
+export function AdminLayout() {
+  const { user, signOut } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await signOut()
+    navigate('/login')
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] flex flex-col">
+      <DemoBanner />
+      <div className="flex flex-1">
+        {/* Desktop Sidebar */}
+        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-[#E5E7EB] lg:bg-white lg:sticky lg:top-0 lg:h-screen">
+          <div className="flex h-16 items-center justify-between px-5 border-b border-[#E5E7EB]">
+            <Link to="/admin/dashboard">
+              <Logo size="sm" />
+            </Link>
+            <span className="rounded-md bg-[#F3F7F4] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#15803D]">
+              Admin
+            </span>
+          </div>
+          <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
+            {ADMIN_NAV.map(({ label, to, icon: Icon }) => {
+              const active = location.pathname === to
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                    active
+                      ? 'bg-[#F3F7F4] text-[#15803D]'
+                      : 'text-[#737373] hover:bg-[#F3F7F4]/60 hover:text-[#171717]'
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </Link>
+              )
+            })}
+          </nav>
+
+          <div className="border-t border-[#E5E7EB] p-3">
+            <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-xs font-semibold text-white">
+                {getInitials(user?.full_name ?? 'AD')}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-[#171717]">{user?.full_name}</p>
+                <p className="truncate text-xs text-[#737373]">Administrator</p>
+              </div>
+              <button
+                onClick={handleLogout}
+                title="Logout"
+                className="rounded-md p-1.5 text-[#737373] hover:bg-red-50 hover:text-[#DC2626] transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <div className="flex flex-1 flex-col min-w-0">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white px-4 lg:hidden">
+            <Link to="/admin/dashboard" className="flex items-center gap-2">
+              <Logo size="sm" />
+              <span className="rounded bg-[#F3F7F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#15803D]">ADMIN</span>
+            </Link>
+            <button onClick={handleLogout} className="rounded-lg p-2 text-[#737373] hover:bg-[#F3F7F4]">
+              <LogOut className="h-4 w-4" />
+            </button>
+          </header>
+
+          <main className="flex-1 px-4 py-6 pb-24 lg:px-8 lg:pb-8 max-w-6xl w-full mx-auto">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+
+      {/* Mobile Bottom Nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5E7EB] bg-white py-2 lg:hidden">
+        {[
+          { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
+          { label: 'Subjects', to: '/admin/subjects', icon: BookOpen },
+          { label: 'Upload', to: '/admin/upload', icon: Upload },
+          { label: 'Requests', to: '/admin/requests', icon: MessageSquare },
+          { label: 'Students', to: '/admin/students', icon: Users },
+        ].map(({ label, to, icon: Icon }) => {
+          const active = location.pathname === to
+          return (
+            <Link
+              key={to}
+              to={to}
+              className={cn(
+                'flex flex-col items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors',
+                active ? 'text-[#15803D]' : 'text-[#737373]'
+              )}
+            >
+              <Icon className="h-5 w-5" />
+              {label}
+            </Link>
+          )
+        })}
+      </nav>
+    </div>
+  )
+}
