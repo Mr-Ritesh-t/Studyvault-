@@ -117,7 +117,8 @@ export function LandingPage() {
 
           <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-semibold text-[#0284C7] shadow-sm">
             <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
-            A private study space for our friends 💙
+            A private study space for our friends 
+            <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
           </span>
 
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:leading-[1.12]">
@@ -179,11 +180,11 @@ export function LandingPage() {
 
             <div className="flex-1">
               <span className="text-xs font-bold uppercase tracking-wider text-[#0284C7]">
-                A little reminder 👀
+                A little reminder 
               </span>
 
               <h2 className="mt-1 text-xl font-bold text-[#0F172A] sm:text-2xl">
-                Hey friends, don't be that person. 😂
+                Hey friends, don't be that person.
               </h2>
 
               <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
