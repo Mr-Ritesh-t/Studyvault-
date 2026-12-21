@@ -1,6 +1,8 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { App as CapApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import { Toaster } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -9,6 +11,7 @@ import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { StudentLayout } from '@/components/layout/StudentLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { getRoleHomePath } from '@/utils/homeRoute'
+import { parseNativeNoteUrl } from '@/utils/noteLinks'
 
 // Public
 const LandingPage = lazy(() => import('@/pages/public/LandingPage').then((m) => ({ default: m.LandingPage })))
@@ -65,15 +68,65 @@ function AppHomeRoute() {
   return user?.is_active ? <Navigate to={getRoleHomePath(user.role)} replace /> : <LandingPage />
 }
 
+function SharedNoteRoute() {
+  const { noteId } = useParams<{ noteId: string }>()
+  const location = useLocation()
+  const { user, isLoading } = useAuth()
+  if (isLoading) return <PageLoader />
+  if (!user?.is_active) {
+    return <Navigate to="/login" state={{ from: location }} replace />
+  }
+  const rolePath = user.role === 'admin' ? '/admin' : '/student'
+  return <Navigate to={`${rolePath}/notes/${noteId}${location.search}`} replace />
+}
+
+function NativeNoteDeepLinks() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    let active = true
+    let urlListener: { remove: () => Promise<void> } | null = null
+
+    const openNoteUrl = (url: string) => {
+      const path = parseNativeNoteUrl(url)
+      if (path) navigate(path)
+    }
+
+    void CapApp.getLaunchUrl().then(
+      (launch) => {
+        if (active && launch?.url) openNoteUrl(launch.url)
+      },
+      (error: unknown) => console.error('Could not read the app launch URL.', error)
+    )
+    void CapApp.addListener('appUrlOpen', ({ url }) => openNoteUrl(url)).then(
+      (listener) => {
+        if (active) urlListener = listener
+        else void listener.remove()
+      },
+      (error: unknown) => console.error('Could not register the note deep-link listener.', error)
+    )
+
+    return () => {
+      active = false
+      if (urlListener) void urlListener.remove()
+    }
+  }, [navigate])
+
+  return null
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <NativeNoteDeepLinks />
           <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<AppHomeRoute />} />
+              <Route path="/shared/notes/:noteId" element={<SharedNoteRoute />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />

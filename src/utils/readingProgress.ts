@@ -10,21 +10,32 @@ export interface ReadingProgressItem {
 const PROGRESS_KEY = 'studyvault_reading_progress_v1'
 const ANNOUNCEMENT_KEY = 'studyvault_announcement_v1'
 
-export function saveReadingProgress(item: ReadingProgressItem): void {
-  try {
-    const existing = getReadingProgress()
-    const filtered = existing.filter((i) => i.noteId !== item.noteId)
-    const next = [item, ...filtered].slice(0, 6)
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(next))
-  } catch {
-    // ignore storage errors
-  }
+function getProgressKey(userId: string): string {
+  return `${PROGRESS_KEY}_${encodeURIComponent(userId)}`
 }
 
-export function getReadingProgress(): ReadingProgressItem[] {
+export function saveReadingProgress(userId: string, item: ReadingProgressItem): void {
+  const existing = getReadingProgress(userId)
+  const filtered = existing.filter((i) => i.noteId !== item.noteId)
+  const next = [item, ...filtered].slice(0, 6)
+  localStorage.setItem(getProgressKey(userId), JSON.stringify(next))
+}
+
+export function getReadingProgress(userId: string): ReadingProgressItem[] {
   try {
-    const raw = localStorage.getItem(PROGRESS_KEY)
-    return raw ? (JSON.parse(raw) as ReadingProgressItem[]) : []
+    const raw = localStorage.getItem(getProgressKey(userId))
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is ReadingProgressItem =>
+      item !== null &&
+      typeof item === 'object' &&
+      typeof item.noteId === 'string' &&
+      typeof item.title === 'string' &&
+      Number.isInteger(item.pageNumber) &&
+      item.pageNumber > 0 &&
+      typeof item.updatedAt === 'string'
+    )
   } catch {
     return []
   }

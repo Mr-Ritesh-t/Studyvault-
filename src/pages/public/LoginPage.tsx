@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { BookOpen, Eye, EyeOff, HelpCircle, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { loginSchema, type LoginInput } from '@/schemas'
 import { useAuth } from '@/contexts/AuthContext'
-import { getRoleHomePath } from '@/utils/homeRoute'
+import { getPostLoginPath } from '@/utils/homeRoute'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,14 +14,16 @@ import { Input } from '@/components/ui/input'
 export function LoginPage() {
   const { user, signIn, signInWithGoogle, isConfigured } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: unknown } | null)?.from
   const [showPassword, setShowPassword] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
   useEffect(() => {
     if (user) {
-      navigate(getRoleHomePath(user.role), { replace: true })
+      navigate(getPostLoginPath(user.role, from), { replace: true })
     }
-  }, [user, navigate])
+  }, [user, navigate, from])
 
   const handleGoogleLogin = async () => {
     setGoogleLoading(true)
@@ -47,7 +49,7 @@ export function LoginPage() {
       return
     }
     toast.success('Welcome back!')
-    if (res.role) navigate(getRoleHomePath(res.role))
+    if (res.role) navigate(getPostLoginPath(res.role, from), { replace: true })
   }
 
   return (

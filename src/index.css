@@ -17,6 +17,17 @@
     @apply bg-background text-foreground font-sans;
     overflow-x: hidden;
   }
+
+    .reader-fullscreen {
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      padding-left: max(1rem, env(safe-area-inset-left));
+    }
+
+    .pdf-night-mode {
+      filter: invert(0.9) hue-rotate(180deg);
+    }
 }
 
 /* Subtle custom scrollbar */

@@ -206,11 +206,21 @@ export function AdminDoubtsPage() {
                     </p>
                   </div>
                   <Button size="sm" variant="outline" asChild>
-                    <Link to={`/student/notes/${selectedDoubt.note_id}?page=${selectedDoubt.page_number}`}>
-                      <ExternalLink className="h-3.5 w-3.5" /> Open PDF
+                    <Link
+                      to={`/admin/notes/${selectedDoubt.note_id}?page=${selectedDoubt.annotation?.page_number ?? selectedDoubt.page_number}${selectedDoubt.annotation?.id ? `&annotation=${encodeURIComponent(selectedDoubt.annotation.id)}` : ''}`}
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {selectedDoubt.annotation ? 'Review marked PDF' : 'Open PDF'}
                     </Link>
                   </Button>
                 </div>
+
+                {selectedDoubt.annotation && (
+                  <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                    The student marked a {selectedDoubt.annotation.annotation_type.replace('_', ' ')} on page {selectedDoubt.annotation.page_number}.
+                    Open the PDF to see the marked area highlighted.
+                  </p>
+                )}
 
                 {selectedDoubt.selected_text && (
                   <div className="rounded-lg bg-[#EFF6FF] p-2.5 text-xs italic text-[#1D4ED8]">

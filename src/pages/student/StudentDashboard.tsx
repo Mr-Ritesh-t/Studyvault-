@@ -53,7 +53,7 @@ export function StudentDashboard() {
   })
 
   const firstName = user?.full_name?.split(' ')[0] ?? 'Student'
-  const continueItems = getReadingProgress()
+  const continueItems = user?.id ? getReadingProgress(user.id) : []
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
@@ -96,10 +96,10 @@ export function StudentDashboard() {
       {/* Continue Learning */}
       {continueItems.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-[#171717]">Continue Learning</h2>
+          <h2 className="mb-3 text-lg font-semibold text-[#171717]">Continue Reading</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {continueItems.slice(0, 2).map((item) => (
-              <Link key={item.noteId} to={`/student/notes/${item.noteId}`}>
+              <Link key={item.noteId} to={`/student/notes/${item.noteId}?page=${item.pageNumber}`}>
                 <Card className="flex items-center gap-3.5 p-4 border-blue-200 bg-[#EFF6FF]/60 transition-all hover:border-[#2563EB]/50 hover:shadow-card">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#075985] text-white">
                     <FileText className="h-5 w-5" />
