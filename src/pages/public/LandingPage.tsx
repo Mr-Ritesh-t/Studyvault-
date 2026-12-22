@@ -2,70 +2,12 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
-  FileText,
-  FolderTree,
-  MessageSquarePlus,
-  Search,
-  ShieldCheck,
   AlertTriangle,
-  Bookmark,
 } from 'lucide-react'
 
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
-
-const FEATURES = [
-  {
-    icon: BookOpen,
-    title: 'All Notes in One Place',
-    desc: 'Browse your available study material without searching everywhere.',
-  },
-  {
-    icon: FolderTree,
-    title: 'Subject & Chapter Wise',
-    desc: 'Everything organized neatly so you can find the right topic.',
-  },
-  {
-    icon: FileText,
-    title: 'Read PDFs Easily',
-    desc: 'Open and read your notes directly inside StudyVault.',
-  },
-  {
-    icon: Search,
-    title: 'Quick Search',
-    desc: 'Looking for a particular note? Find it in seconds.',
-  },
-  {
-    icon: MessageSquarePlus,
-    title: 'Request Missing Notes',
-    desc: 'Can’t find what you need? Send a request to the admin.',
-  },
-  {
-    icon: Bookmark,
-    title: 'Save Your Favourites',
-    desc: 'Bookmark useful notes and find them whenever you need.',
-  },
-]
-
-const STEPS = [
-  {
-    step: '01',
-    title: 'Login',
-    desc: 'Enter your account and open your personal study space.',
-  },
-  {
-    step: '02',
-    title: 'Find Your Notes',
-    desc: 'Browse subjects, explore chapters and read available PDFs.',
-  },
-  {
-    step: '03',
-    title: 'Request What’s Missing',
-    desc: 'Can’t find a note? Send a request and wait for the admin.',
-  },
-]
 
 export function LandingPage() {
   return (
@@ -245,26 +187,11 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-xl border border-[#E2E8F0] bg-white p-6"
-              >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0284C7] text-sm font-bold text-white">
-                  {item.step}
-                </span>
-
-                <h3 className="mt-4 text-base font-semibold text-[#0F172A]">
-                  {item.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+          <p className="mx-auto mt-12 max-w-4xl text-center text-base leading-8 text-[#64748B]">
+            <strong className="text-[#0F172A]">01 Login.</strong> Enter your account and open your personal study space.{' '}
+            <strong className="text-[#0F172A]">02 Find Your Notes.</strong> Browse subjects, explore chapters and read available PDFs.{' '}
+            <strong className="text-[#0F172A]">03 Request What’s Missing.</strong> Can’t find a note? Send a request and wait for the admin.
+          </p>
         </div>
       </section>
 
@@ -282,26 +209,14 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, desc }) => (
-              <div
-                key={title}
-                className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-soft transition-all hover:border-[#0EA5E9]/40 hover:shadow-card"
-              >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#E0F2FE] text-[#0284C7]">
-                  <Icon className="h-5 w-5" />
-                </div>
-
-                <h3 className="text-base font-semibold text-[#0F172A]">
-                  {title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                  {desc}
-                </p>
-              </div>
-            ))}
-          </div>
+          <p className="mx-auto mt-12 max-w-4xl text-center text-base leading-8 text-[#64748B]">
+            <strong className="text-[#0F172A]">All Notes in One Place.</strong> Browse your available study material without searching everywhere.{' '}
+            <strong className="text-[#0F172A]">Subject & Chapter Wise.</strong> Everything is organized neatly so you can find the right topic.{' '}
+            <strong className="text-[#0F172A]">Read PDFs Easily.</strong> Open and read your notes directly inside StudyVault.{' '}
+            <strong className="text-[#0F172A]">Quick Search.</strong> Looking for a particular note? Find it in seconds.{' '}
+            <strong className="text-[#0F172A]">Request Missing Notes.</strong> Can’t find what you need? Send a request to the admin.{' '}
+            <strong className="text-[#0F172A]">Save Your Favourites.</strong> Bookmark useful notes and find them whenever you need.
+          </p>
         </div>
       </section>
 
