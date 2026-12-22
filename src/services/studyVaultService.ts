@@ -9,7 +9,7 @@ import type {
   RequestStatus,
   Subject,
 } from '@/types'
-import { generateId, loadDemoDb, saveDemoDb } from '@/services/demoStore'
+import { generateId, loadDemoDb, removeDemoChapter, removeDemoSubject, saveDemoDb } from '@/services/demoStore'
 import { sanitizeFilename } from '@/utils'
 import { getAnnouncement, setAnnouncement } from '@/utils/readingProgress'
 
@@ -93,17 +93,22 @@ export async function updateSubject(id: string, payload: Partial<Pick<Subject, '
   return data as Subject
 }
 
-export async function deleteSubject(id: string): Promise<void> {
+export async function deleteSubject(id: string): Promise<{ storageWarning?: string }> {
   if (!isSupabaseConfigured || !supabase) {
     const db = loadDemoDb()
-    db.subjects = db.subjects.filter((s) => s.id !== id)
-    db.chapters = db.chapters.filter((c) => c.subject_id !== id)
-    db.notes = db.notes.filter((n) => n.subject_id !== id)
+    removeDemoSubject(db, id)
     saveDemoDb(db)
-    return
+    return {}
   }
+  const { data: notes, error: fetchError } = await supabase.from('notes').select('file_path').eq('subject_id', id)
+  if (fetchError) throw fetchError
   const { error } = await supabase.from('subjects').delete().eq('id', id)
   if (error) throw error
+  const filePaths = (notes ?? []).map((note) => note.file_path).filter(Boolean)
+  if (filePaths.length === 0) return {}
+  const { error: storageError } = await supabase.storage.from(STORAGE_BUCKET).remove(filePaths)
+  if (storageError) return { storageWarning: `Subject deleted, but some PDF files could not be removed: ${storageError.message}` }
+  return {}
 }
 
 // ---------------------------------------------------------------------------
@@ -174,16 +179,22 @@ export async function updateChapter(id: string, payload: Partial<Pick<Chapter, '
   return data as Chapter
 }
 
-export async function deleteChapter(id: string): Promise<void> {
+export async function deleteChapter(id: string): Promise<{ storageWarning?: string }> {
   if (!isSupabaseConfigured || !supabase) {
     const db = loadDemoDb()
-    db.chapters = db.chapters.filter((c) => c.id !== id)
-    db.notes = db.notes.filter((n) => n.chapter_id !== id)
+    removeDemoChapter(db, id)
     saveDemoDb(db)
-    return
+    return {}
   }
+  const { data: notes, error: fetchError } = await supabase.from('notes').select('file_path').eq('chapter_id', id)
+  if (fetchError) throw fetchError
   const { error } = await supabase.from('chapters').delete().eq('id', id)
   if (error) throw error
+  const filePaths = (notes ?? []).map((note) => note.file_path).filter(Boolean)
+  if (filePaths.length === 0) return {}
+  const { error: storageError } = await supabase.storage.from(STORAGE_BUCKET).remove(filePaths)
+  if (storageError) return { storageWarning: `Chapter deleted, but some PDF files could not be removed: ${storageError.message}` }
+  return {}
 }
 
 // ---------------------------------------------------------------------------
@@ -394,10 +405,22 @@ export async function getSignedNoteUrl(filePath: string): Promise<string | null>
   if (!isSupabaseConfigured || !supabase) return null
   const { data, error } = await supabase.storage
     .from(STORAGE_BUCKET)
-    .createSignedUrl(filePath, 60 * 15) // 15-minute short-lived signed URL
+    .createSignedUrl(filePath, 60 * 15)
   if (error) throw error
   if (!data) throw new Error('Could not create a secure link for this note.')
   return data.signedUrl
+}
+
+export async function getDownloadSignedUrl(filePath: string): Promise<string | null> {
+  if (!isSupabaseConfigured || !supabase) return null
+  const { data: note, error: noteError } = await supabase
+    .from('notes')
+    .select('allow_download')
+    .eq('file_path', filePath)
+    .maybeSingle()
+  if (noteError) throw noteError
+  if (!note?.allow_download) throw new Error('Downloading is disabled for this note.')
+  return getSignedNoteUrl(filePath)
 }
 
 // ---------------------------------------------------------------------------

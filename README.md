@@ -38,7 +38,9 @@ npm run dev
 
 1. Copy `android/keystore.properties.example` to `android/keystore.properties`.
 2. Set `storeFile`, `storePassword`, `keyAlias`, and `keyPassword` to a release keystore you control.
-3. Run `cd android` followed by `.\gradlew.bat assembleRelease`.
+3. Run `npm run android:release`. This builds the web app, syncs Capacitor, and creates the release APK.
 4. Share `android/app/build/outputs/apk/release/app-release.apk`.
 
 Keep the keystore and its passwords backed up securely. The same key is required to sign future updates.
+
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.

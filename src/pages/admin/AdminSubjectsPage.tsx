@@ -52,8 +52,9 @@ export function AdminSubjectsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteSubject,
-    onSuccess: () => {
-      toast.success('Subject deleted')
+    onSuccess: (result) => {
+      if (result.storageWarning) toast.warning(result.storageWarning)
+      else toast.success('Subject deleted')
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
     },

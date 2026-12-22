@@ -157,7 +157,48 @@ security invoker
 as $$
 declare
   created_doubt public.doubts;
+  note_subject_id uuid;
+  note_chapter_id uuid;
+  note_published boolean;
 begin
+  if p_page_number < 1 then
+    raise exception 'Page number must be positive';
+  end if;
+  if btrim(coalesce(p_question, '')) = '' then
+    raise exception 'Question is required';
+  end if;
+
+  if not public.is_active_user() then
+    raise exception 'Your account is disabled';
+  end if;
+
+  select n.subject_id, n.chapter_id, n.is_published
+  into note_subject_id, note_chapter_id, note_published
+  from public.notes n
+  where n.id = p_note_id;
+
+  if note_published is null then
+    raise exception 'Note not found';
+  end if;
+  if not note_published then
+    raise exception 'Note is not published';
+  end if;
+  if note_subject_id <> p_subject_id or note_chapter_id <> p_chapter_id then
+    raise exception 'Note, subject, and chapter do not match';
+  end if;
+
+  if p_annotation_id is not null then
+    if not exists (
+      select 1
+      from public.pdf_annotations a
+      where a.id = p_annotation_id
+        and a.note_id = p_note_id
+        and a.user_id = auth.uid()
+    ) then
+      raise exception 'Annotation is invalid';
+    end if;
+  end if;
+
   insert into public.doubts (
     user_id, note_id, subject_id, chapter_id, annotation_id,
     page_number, selected_text, question, status

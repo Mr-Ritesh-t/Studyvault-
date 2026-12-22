@@ -56,6 +56,10 @@ export const ALLOWED_FILE_TYPES = [
 
 export const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024 // 25 MB
 
+export function canDownloadNote(note: { allow_download: boolean } | null | undefined): boolean {
+  return Boolean(note?.allow_download)
+}
+
 export const DOUBT_STATUS_META = {
   pending: {
     label: 'Pending',

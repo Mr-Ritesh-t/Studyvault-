@@ -429,6 +429,17 @@ export function saveDemoDb(db: DemoDatabase): void {
   }
 }
 
+export function removeDemoSubject(database: DemoDatabase, subjectId: string): void {
+  database.subjects = database.subjects.filter((subject) => subject.id !== subjectId)
+  database.chapters = database.chapters.filter((chapter) => chapter.subject_id !== subjectId)
+  database.notes = database.notes.filter((note) => note.subject_id !== subjectId)
+}
+
+export function removeDemoChapter(database: DemoDatabase, chapterId: string): void {
+  database.chapters = database.chapters.filter((chapter) => chapter.id !== chapterId)
+  database.notes = database.notes.filter((note) => note.chapter_id !== chapterId)
+}
+
 export function loadDemoSession(): Profile | null {
   const profileId = localStorage.getItem(SESSION_KEY)
   if (!profileId) return null

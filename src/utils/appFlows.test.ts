@@ -5,7 +5,8 @@ import { getNoteShareUrl, parseNativeNoteUrl } from '@/utils/noteLinks'
 import { getPinchZoom } from '@/utils/pdfZoom'
 import { normalizePdfRect } from '@/utils/pdfAnnotation'
 import { getReadingProgress, saveReadingProgress } from '@/utils/readingProgress'
-import { INITIAL_DEMO_DB, loadDemoDb, saveDemoDb } from '@/services/demoStore'
+import { INITIAL_DEMO_DB, loadDemoDb, removeDemoChapter, removeDemoSubject, saveDemoDb } from '@/services/demoStore'
+import { canDownloadNote } from '@/utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -82,6 +83,38 @@ describe('demo persistence', () => {
     const database = loadDemoDb()
     database.profiles.length = 0
     expect(INITIAL_DEMO_DB.profiles).not.toHaveLength(0)
+  })
+
+  it('allows or blocks downloads from the note setting', () => {
+    expect(canDownloadNote({ allow_download: true })).toBe(true)
+    expect(canDownloadNote({ allow_download: false })).toBe(false)
+  })
+
+  it('removes chapters and notes when deleting a demo subject', () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    })
+
+    const database = loadDemoDb()
+    removeDemoSubject(database, 'sub-os')
+    expect(database.subjects.some((subject) => subject.id === 'sub-os')).toBe(false)
+    expect(database.chapters.some((chapter) => chapter.subject_id === 'sub-os')).toBe(false)
+    expect(database.notes.some((note) => note.subject_id === 'sub-os')).toBe(false)
+  })
+
+  it('removes notes when deleting a demo chapter', () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    })
+
+    const database = loadDemoDb()
+    removeDemoChapter(database, 'ch-os-1')
+    expect(database.chapters.some((chapter) => chapter.id === 'ch-os-1')).toBe(false)
+    expect(database.notes.some((note) => note.chapter_id === 'ch-os-1')).toBe(false)
   })
 
   it('reports storage write failures instead of claiming a save succeeded', () => {

@@ -63,8 +63,9 @@ export function SubjectDetailPage() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteChapter,
-    onSuccess: () => {
-      toast.success('Chapter deleted')
+    onSuccess: (result) => {
+      if (result.storageWarning) toast.warning(result.storageWarning)
+      else toast.success('Chapter deleted')
       queryClient.invalidateQueries({ queryKey: ['chapters'] })
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] })

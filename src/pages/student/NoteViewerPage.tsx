@@ -30,14 +30,14 @@ import { Document, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/TextLayer.css'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchNoteById, getSignedNoteUrl, toggleBookmark } from '@/services/studyVaultService'
+import { fetchNoteById, getDownloadSignedUrl, getSignedNoteUrl, toggleBookmark } from '@/services/studyVaultService'
 import { createDoubt, createPdfAnnotation, deletePdfAnnotation, fetchPdfAnnotations } from '@/services/doubtService'
 import type { AnnotationType } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatDate, formatFileSize, sanitizeFilename } from '@/utils'
+import { canDownloadNote, formatDate, formatFileSize, sanitizeFilename } from '@/utils'
 import { getReadingProgress, saveReadingProgress } from '@/utils/readingProgress'
 import { clampPdfZoom, getPinchZoom } from '@/utils/pdfZoom'
 import { normalizePdfRect, type NormalizedPdfRect } from '@/utils/pdfAnnotation'
@@ -439,7 +439,8 @@ export function NoteViewerPage() {
   }
 
   const handleDownload = async () => {
-    if (!note?.allow_download) {
+    if (!note) return
+    if (!canDownloadNote(note)) {
       toast.error('Downloading is disabled for this note.')
       return
     }
@@ -450,7 +451,7 @@ export function NoteViewerPage() {
 
     setIsDownloading(true)
     try {
-      const freshUrl = await getSignedNoteUrl(note.file_path)
+      const freshUrl = await getDownloadSignedUrl(note.file_path)
       if (!freshUrl) throw new Error('Could not create a fresh download link.')
       const extension = note.file_path.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || 'pdf'
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
